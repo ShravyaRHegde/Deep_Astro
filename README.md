@@ -8,7 +8,7 @@
 
 ---
 
-## 📌 Project Status: Stages 1–6 Complete (`main`)
+## 📌 Project Status: Stages 1–7 Complete (`main`)
 
 | Milestone Stage | Component / Task | Status | Output / Documentation |
 | :--- | :--- | :---: | :--- |
@@ -20,7 +20,8 @@
 | **Stage 6: Empirical Benchmark & GRU Demo** | 14-Class ZTF Benchmark + End-to-End GRU + MCIF Demo | **Done** | `results/benchmark_all_14_classes.csv`, `experiments/demo_gru.py`, [docs/BENCHMARK_RESULTS.md](docs/BENCHMARK_RESULTS.md) |
 | **Stage 7: Observational Stress Testing** | Cadence Dropout (`20–80%`), Photometric Noise (`x1.5–x3.0`), Redshift Degradation | **Done** | `src/stress_test/degradations.py`, `experiments/run_stress_testing.py`, `results/stress_test_degradation.csv`, [docs/STRESS_TEST_RESULTS.md](docs/STRESS_TEST_RESULTS.md) |
 | **Stage 8: Scientific Visualizations** | 300 DPI ROC, 14-Class Win Distribution, Adaptive Lift & 2D Manifold Plots | **Done** | `src/visualization/plots.py`, `experiments/generate_figures.py`, `figures/`, [docs/FIGURES_GUIDE.md](docs/FIGURES_GUIDE.md) |
-| **Next: Alert Streaming & Final Report** | Real-Time `-30` to `+70`d GRU Stream & Capstone Report | Pending | See [STAGES.md](STAGES.md) (Stages 7–8) |
+| **Stage 9: Real-Time Alert Stream** | `-30` to `+70`d Streaming GRU (`HostClassifier.h5`) + Early Detection Trajectories | **Done** | `src/streaming/alert_stream.py`, `experiments/run_realtime_stream.py`, `results/realtime_trajectories.csv`, [docs/REALTIME_STREAMING.md](docs/REALTIME_STREAMING.md) |
+| **Next: Final Capstone Report** | Consolidated Report & Presentation Slide Deck | Pending | See [STAGES.md](STAGES.md) (Stage 8) |
 
 > 📋 **Detailed Roadmap & Status Log**: See [STAGES.md](STAGES.md) and [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the full stage breakdown and verification audit.
 
@@ -152,6 +153,7 @@ Deep_Astro/
 │   ├── BENCHMARK_RESULTS.md            # Full 14-class ZTF real-data evaluation
 │   ├── STRESS_TEST_RESULTS.md          # Stage 5 cadence, noise & redshift results
 │   ├── FIGURES_GUIDE.md                # Stage 6 figure interpretations & usage
+│   ├── REALTIME_STREAMING.md           # Stage 7 alert streaming & lead-time results
 │   └── PROJECT_STATUS.md               # Engineering status & completion audit
 │
 ├── src/                                # Modular Source Code Package
@@ -169,6 +171,9 @@ Deep_Astro/
 │   ├── stress_test/
 │   │   ├── __init__.py
 │   │   └── degradations.py             # 3D sequence & 2D tabular stress simulators
+│   ├── streaming/
+│   │   ├── __init__.py
+│   │   └── alert_stream.py             # Stage 7 real-time alert stream simulator
 │   ├── visualization/
 │   │   ├── __init__.py
 │   │   └── plots.py                    # 300 DPI publication plotting utilities
@@ -181,18 +186,21 @@ Deep_Astro/
 │   ├── real_data_benchmark.py          # Full 14-class ZTF real-data benchmark
 │   ├── demo_gru.py                     # End-to-end Dual-Stream GRU + MCIF + Adaptive demo
 │   ├── run_stress_testing.py           # Stage 5 observational stress-testing suite
-│   └── generate_figures.py             # Stage 6 publication figure generator
+│   ├── generate_figures.py             # Stage 6 publication figure generator
+│   └── run_realtime_stream.py          # Stage 7 real-time streaming trajectory runner
 │
-├── results/                            # Benchmark & Stress-Test CSV Outputs
+├── results/                            # Benchmark, Stress-Test & Streaming CSVs
 │   ├── benchmark_all_14_classes.csv
 │   ├── benchmark_transient.csv
-│   └── stress_test_degradation.csv
+│   ├── stress_test_degradation.csv
+│   └── realtime_trajectories.csv
 │
 ├── figures/                            # Generated 300 DPI Publication Figures
 │   ├── roc_curves_comparison.png
 │   ├── model_win_distribution.png
 │   ├── adaptive_threshold_lift.png
-│   └── latent_umap_projection.png
+│   ├── latent_umap_projection.png
+│   └── realtime_anomaly_trajectories.png
 │
 └── data/                               # Data directory
     ├── README.md                       # Dataset setup guidelines
@@ -255,6 +263,12 @@ Outputs saved to `results/stress_test_degradation.csv` and analyzed in [docs/STR
 python experiments/generate_figures.py
 ```
 Generates 300 DPI figures in `figures/` (`roc_curves_comparison.png`, `model_win_distribution.png`, `adaptive_threshold_lift.png`, `latent_umap_projection.png`) documented in [docs/FIGURES_GUIDE.md](docs/FIGURES_GUIDE.md).
+
+#### F. Stage 7 Real-Time Alert Stream & Pre-Trained GRU Pipeline:
+```bash
+python experiments/run_realtime_stream.py
+```
+Loads `astromcad`'s `HostClassifier.h5` GRU weights, streams alerts at 1-day intervals (`-30` to `+70` days), exports `results/realtime_trajectories.csv`, and plots `figures/realtime_anomaly_trajectories.png` ([docs/REALTIME_STREAMING.md](docs/REALTIME_STREAMING.md)).
 
 #### Real-Data Benchmark Output (Mean AUROC Across All 14 Classes):
 ```text
