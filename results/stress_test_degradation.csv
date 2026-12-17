@@ -1,0 +1,27 @@
+mode,degradation_type,level,anomaly_class,auroc_global_if,auroc_global_lof,auroc_mcif,auroc_mclof,auroc_mcif_adaptive,best_model,best_auroc,delta_vs_baseline
+gru_sequential,baseline,clean,SLSN,0.989167,0.990417,0.986667,0.991667,0.82875,MCLOF,0.991667,0.0
+gru_sequential,baseline,clean,Kilonova,0.51,0.850417,0.711667,0.735833,0.87125,MCIF+Adapt,0.87125,0.0
+gru_sequential,cadence_dropout,20%,SLSN,0.927917,0.937917,0.932083,0.94,0.562917,MCLOF,0.94,-0.051667
+gru_sequential,cadence_dropout,20%,Kilonova,0.477083,0.68375,0.60125,0.531667,0.777917,MCIF+Adapt,0.777917,-0.093333
+gru_sequential,cadence_dropout,40%,SLSN,0.495,0.54125,0.472083,0.557917,0.21375,MCLOF,0.557917,-0.43375
+gru_sequential,cadence_dropout,40%,Kilonova,0.384167,0.448333,0.440208,0.41,0.802708,MCIF+Adapt,0.802708,-0.068542
+gru_sequential,cadence_dropout,60%,SLSN,0.232917,0.324583,0.216458,0.347083,0.209375,MCLOF,0.347083,-0.644584
+gru_sequential,cadence_dropout,60%,Kilonova,0.525833,0.4575,0.545,0.444167,0.716667,MCIF+Adapt,0.716667,-0.154583
+gru_sequential,cadence_dropout,80%,SLSN,0.312083,0.388333,0.344583,0.388333,0.344583,Global LOF,0.388333,-0.603334
+gru_sequential,cadence_dropout,80%,Kilonova,0.76125,0.59875,0.597292,0.580417,0.610625,Global IF,0.76125,-0.11
+gru_sequential,photometric_noise,x1.5,SLSN,0.985417,0.982083,0.97875,0.98375,0.81125,Global IF,0.985417,-0.00625
+gru_sequential,photometric_noise,x1.5,Kilonova,0.48,0.784167,0.638333,0.719583,0.829583,MCIF+Adapt,0.829583,-0.041667
+gru_sequential,photometric_noise,x2.0,SLSN,0.959167,0.940417,0.939167,0.943333,0.760833,Global IF,0.959167,-0.0325
+gru_sequential,photometric_noise,x2.0,Kilonova,0.51125,0.63375,0.55625,0.575833,0.775417,MCIF+Adapt,0.775417,-0.095833
+gru_sequential,photometric_noise,x3.0,SLSN,0.790625,0.84125,0.810417,0.846667,0.6125,MCLOF,0.846667,-0.145
+gru_sequential,photometric_noise,x3.0,Kilonova,0.456667,0.56625,0.495,0.55625,0.753333,MCIF+Adapt,0.753333,-0.117917
+gru_sequential,redshift_removal,photo_z,SLSN,0.99,0.985833,0.985833,0.988333,0.80875,Global IF,0.99,-0.001667
+gru_sequential,redshift_removal,photo_z,Kilonova,0.453333,0.767917,0.64375,0.689583,0.824583,MCIF+Adapt,0.824583,-0.046667
+gru_sequential,redshift_removal,25%_missing,SLSN,0.987917,0.984167,0.984583,0.988333,0.807917,MCLOF,0.988333,-0.003334
+gru_sequential,redshift_removal,25%_missing,Kilonova,0.489583,0.815833,0.694583,0.73,0.835,MCIF+Adapt,0.835,-0.03625
+gru_sequential,redshift_removal,50%_missing,SLSN,0.990417,0.975,0.985833,0.985417,0.794167,Global IF,0.990417,-0.00125
+gru_sequential,redshift_removal,50%_missing,Kilonova,0.457917,0.787917,0.681667,0.73375,0.804583,MCIF+Adapt,0.804583,-0.066667
+gru_sequential,redshift_removal,75%_missing,SLSN,0.99,0.945417,0.985833,0.962917,0.81,Global IF,0.99,-0.001667
+gru_sequential,redshift_removal,75%_missing,Kilonova,0.46375,0.836667,0.688333,0.76625,0.805,Global LOF,0.836667,-0.034583
+gru_sequential,redshift_removal,100%_missing,SLSN,0.98875,0.934583,0.985,0.9575,0.758333,Global IF,0.98875,-0.002917
+gru_sequential,redshift_removal,100%_missing,Kilonova,0.454167,0.85375,0.69125,0.767917,0.795,Global LOF,0.85375,-0.0175
