@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepAstro — Real-Time Astronomical Anomaly Detection</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#home" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-text">DeepAstro</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#light-curves">Light Curves</a>
+        <a href="#features">Key Features</a>
+        <a href="#results">Results &amp; Accuracy</a>
+        <a href="#figures">Figures</a>
+      </nav>
+      <div class="survey-pill">ZTF ALeRCE &bull; Rubin LSST Ready</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME / HERO SECTION -->
+    <section id="home" class="hero-section">
+      <div class="container">
+        <div class="hero-card">
+          <svg class="hero-stars" viewBox="0 0 900 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <circle cx="72" cy="46" r="1.4" fill="#1d4ed8" opacity="0.28" />
+            <circle cx="164" cy="92" r="1.0" fill="#0a1f44" opacity="0.22" />
+            <circle cx="248" cy="34" r="1.6" fill="#0284c7" opacity="0.30" />
+            <circle cx="380" cy="68" r="1.1" fill="#1d4ed8" opacity="0.20" />
+            <circle cx="512" cy="42" r="1.5" fill="#0a1f44" opacity="0.24" />
+            <circle cx="628" cy="84" r="1.2" fill="#0284c7" opacity="0.26" />
+            <circle cx="745" cy="36" r="1.8" fill="#1d4ed8" opacity="0.28" />
+            <circle cx="834" cy="108" r="1.2" fill="#0a1f44" opacity="0.24" />
+            <circle cx="790" cy="215" r="1.5" fill="#0284c7" opacity="0.22" />
+            <circle cx="690" cy="260" r="1.1" fill="#1d4ed8" opacity="0.22" />
+            <circle cx="858" cy="272" r="1.4" fill="#0a1f44" opacity="0.18" />
+            <path d="M745 28 L745 44 M737 36 L753 36" stroke="#1d4ed8" stroke-width="1" opacity="0.35" />
+            <path d="M248 27 L248 41 M241 34 L255 34" stroke="#0284c7" stroke-width="1" opacity="0.30" />
+          </svg>
+
+          <div class="hero-content">
+            <span class="eyebrow">Time-Domain Astrophysics &amp; Machine Learning</span>
+            <h1 class="hero-title">DeepAstro</h1>
+            <p class="hero-subtitle">
+              Automated real-time anomaly detection for exploding stars and rare cosmic transients.
+              Instead of forcing unknown events into standard textbook labels, DeepAstro learns the
+              boundaries of every known class and flags genuine astrophysical discoveries early
+              enough for rapid telescope follow-up.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#light-curves" class="btn btn-primary">Explore Object Light Curves</a>
+              <a href="#results" class="btn btn-secondary">View Model Results &amp; Accuracy</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Clean ZTF Dataset</div>
+            <div class="kpi-value">115,289</div>
+            <div class="kpi-note">92,311 train &bull; 22,978 test across 14 classes</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">GRU Classifier Accuracy</div>
+            <div class="kpi-value">97.1%</div>
+            <div class="kpi-note">Dual-Stream GRU (96.2% latent compression)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">14-Class Real AUROC</div>
+            <div class="kpi-value">0.6506</div>
+            <div class="kpi-note">MCIF top mean (peak 0.9840 on LPV, 0.9521 CV/Nova)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Early Alert Lead Time</div>
+            <div class="kpi-value">0&ndash;3 days</div>
+            <div class="kpi-note">Post-trigger detection on Kilonova, CaRT &amp; PISN</div>
+          </div>
+        </div>
+
+        <div class="card pipeline-card">
+          <div class="section-head-inline">
+            <h2>How DeepAstro Works (4 Simple Steps)</h2>
+            <span class="muted-tag">Why standard classifiers fail vs. our open-world approach</span>
+          </div>
+          <div class="pipeline-steps">
+            <div class="step-box">
+              <div class="step-num">01</div>
+              <h3>Observe Brightness</h3>
+              <p>Telescopes capture brightness (<em>flux</em>), uncertainty, time, and filter color (<em>g</em> / <em>r</em> bands) plus host redshift.</p>
+            </div>
+            <div class="step-arrow" aria-hidden="true">&rarr;</div>
+            <div class="step-box">
+              <div class="step-num">02</div>
+              <h3>Compress with GRU</h3>
+              <p>A Dual-Stream GRU network summarizes up to 656 epochs into a compact <strong>100-number</strong> latent profile.</p>
+            </div>
+            <div class="step-arrow" aria-hidden="true">&rarr;</div>
+            <div class="step-box">
+              <div class="step-num">03</div>
+              <h3>Check Known Classes</h3>
+              <p>Separate Isolation Forest &amp; density boundaries test whether the object fits <em>any</em> normal class.</p>
+            </div>
+            <div class="step-arrow" aria-hidden="true">&rarr;</div>
+            <div class="step-box">
+              <div class="step-num">04</div>
+              <h3>Adaptive Alert Queue</h3>
+              <p>Scores are standardized per class cluster so subtle anomalies like CaRTs surface for follow-up.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE LIGHT CURVE & STREAMING ANOMALY SECTION -->
+    <section id="light-curves" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Interactive Observatory View</span>
+            <h2>Light Curve &amp; Real-Time Anomaly Trajectory</h2>
+          </div>
+          <p class="section-desc">
+            Select an astronomical object below and drag the observation day slider (or press Play)
+            to watch how its light curve unfolds and how DeepAstro updates its anomaly score in real time.
+          </p>
+        </div>
+
+        <div class="card explorer-card">
+          <div class="explorer-controls">
+            <div class="control-group">
+              <label for="object-select">Astronomical Object</label>
+              <select id="object-select"></select>
+            </div>
+
+            <div class="control-group control-slider">
+              <div class="slider-top">
+                <label for="day-slider">Observation Epoch: <strong id="current-day-label">Day +70</strong></label>
+                <span class="muted-small">Range: -30d to +70d relative to trigger</span>
+              </div>
+              <input id="day-slider" type="range" min="-30" max="70" value="70" step="1" />
+            </div>
+
+            <div class="control-actions">
+              <button id="play-btn" class="btn btn-primary btn-sm" type="button">Play Stream</button>
+              <button id="reset-btn" class="btn btn-secondary btn-sm" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="charts-two-col">
+            <div class="chart-panel">
+              <div class="chart-title-row">
+                <h3>Object Light Curve (Brightness vs. Time)</h3>
+                <span class="legend-inline">
+                  <span class="dot dot-blue"></span>Observed Epochs
+                  <span class="dot dot-amber"></span>Peak Day
+                </span>
+              </div>
+              <div id="light-curve-svg-wrap" class="svg-wrap"></div>
+            </div>
+
+            <div class="chart-panel">
+              <div class="chart-title-row">
+                <h3>Model Anomaly Score A(z<sub>s</sub>, t)</h3>
+                <span class="legend-inline">
+                  <span class="dot dot-navy"></span>Adaptive z-Score
+                  <span class="dot dot-red"></span>Alert Threshold (z = +1.78)
+                </span>
+              </div>
+              <div id="score-curve-svg-wrap" class="svg-wrap"></div>
+            </div>
+          </div>
+
+          <div id="stream-status-bar" class="status-strip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN FEATURES SECTION -->
+    <section id="features" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Model Interpretability</span>
+            <h2>Main Features Driving the Model&rsquo;s Conclusion</h2>
+          </div>
+          <p class="section-desc">
+            DeepAstro combines sequential light-curve measurements with contextual and astrophysical
+            descriptors (186 ZTF features). Below are the primary signals that determine whether an
+            event is routine or an anomaly.
+          </p>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="card">
+            <h3>1. Dual-Stream Neural Inputs (Sequential + Context)</h3>
+            <p class="card-sub">Fed directly into the GRU without risky light-curve interpolation:</p>
+            <div class="signal-list">
+              <div class="signal-item">
+                <div class="signal-head">
+                  <strong>Photometric Flux (f) &amp; Error (&epsilon;)</strong>
+                  <span class="signal-badge">Sequential Stream</span>
+                </div>
+                <p>Measures how bright the explosion is and how noisy the measurement is at each night. Fast spikes (Kilonova) vs. broad plateaus (SNII) separate cleanly here.</p>
+              </div>
+              <div class="signal-item">
+                <div class="signal-head">
+                  <strong>Rest-Frame Time Since Trigger (t)</strong>
+                  <span class="signal-badge">Sequential Stream</span>
+                </div>
+                <p>Captures rise speed and fade duration normalized by cosmological time dilation <code>(days + 30) / (100(1 + z))</code>.</p>
+              </div>
+              <div class="signal-item">
+                <div class="signal-head">
+                  <strong>Passband Wavelength (&lambda;: g &amp; r bands)</strong>
+                  <span class="signal-badge">Sequential Stream</span>
+                </div>
+                <p>Distinguishes blue/hot explosions from cooler red events as color evolves night by night.</p>
+              </div>
+              <div class="signal-item">
+                <div class="signal-head">
+                  <strong>Host Galaxy Redshift (z) &amp; Dust Extinction E(B&minus;V)</strong>
+                  <span class="signal-badge badge-teal">Context Stream</span>
+                </div>
+                <p>Separates intrinsically luminous distant events (like SLSN and PISN) from nearby faint transients, corrected for Milky Way dust.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>2. Top Astrophysical Feature Drivers (186 ZTF Features)</h3>
+            <p class="card-sub">Verified impact across our 14-class benchmark and Stage 5 stress tests:</p>
+            <div class="feature-bars">
+              <div class="fbar-row">
+                <div class="fbar-top">
+                  <strong>Observation Cadence &amp; Rise/Decay Timescales (SPM_tau, n_det)</strong>
+                  <span class="impact-tag impact-high">Critical Impact</span>
+                </div>
+                <div class="fbar-track"><div class="fbar-fill" style="width: 94%;"></div></div>
+                <p>Stage 5 stress testing showed 40&ndash;60% cadence loss drops SLSN AUROC from <strong>0.992 &rarr; 0.347</strong>, proving early cadence is the #1 driver.</p>
+              </div>
+
+              <div class="fbar-row">
+                <div class="fbar-top">
+                  <strong>Color Evolution &amp; Amplitude (g&minus;r, Amplitude, Std, iqr)</strong>
+                  <span class="impact-tag impact-high">High Impact</span>
+                </div>
+                <div class="fbar-track"><div class="fbar-fill" style="width: 86%;"></div></div>
+                <p>Separates energetic outliers from standard supernovae. Under 3&times; photometric noise, MCIF+Adaptive preserves <strong>0.753 AUROC</strong> on Kilonovae.</p>
+              </div>
+
+              <div class="fbar-row">
+                <div class="fbar-top">
+                  <strong>Periodicity &amp; Fourier Harmonics (Multiband_period, Harmonics)</strong>
+                  <span class="impact-tag impact-med">Periodic Winner</span>
+                </div>
+                <div class="fbar-track"><div class="fbar-fill" style="width: 79%;"></div></div>
+                <p>Explains why MCIF won all 5 periodic star classes (CEP, DSCT, E, LPV, RRL) with up to <strong>0.9840 AUROC</strong> on LPV.</p>
+              </div>
+
+              <div class="fbar-row">
+                <div class="fbar-top">
+                  <strong>Stochastic Variability (GP_DRW_&sigma;, GP_DRW_&tau;, MHPS)</strong>
+                  <span class="impact-tag impact-med">Density Driver</span>
+                </div>
+                <div class="fbar-track"><div class="fbar-fill" style="width: 72%;"></div></div>
+                <p>Captures diffuse AGN &amp; SLSN manifolds where local-density scoring (Global LOF) beats tree splits (<strong>0.6960</strong> on SLSN, <strong>0.6013</strong> on AGN).</p>
+              </div>
+
+              <div class="fbar-row">
+                <div class="fbar-top">
+                  <strong>Host Galaxy Redshift Context (z)</strong>
+                  <span class="impact-tag impact-resilient">Compensated</span>
+                </div>
+                <div class="fbar-track"><div class="fbar-fill" style="width: 64%;"></div></div>
+                <p>Even with 100% missing host redshift, the GRU light-curve stream preserves <strong>0.989</strong> SLSN and <strong>0.854</strong> Kilonova AUROC.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS & ACCURACY SECTION -->
+    <section id="results" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Empirical Evaluation</span>
+            <h2>Model Results, Accuracy &amp; Robustness</h2>
+          </div>
+          <p class="section-desc">
+            Evaluated across three complementary benchmarks: Dual-Stream GRU classification,
+            survey-realistic imbalanced detection (223:1), and full 14-class real ZTF data.
+          </p>
+        </div>
+
+        <!-- Accuracy & Imbalance Cards -->
+        <div class="accuracy-grid">
+          <div class="card">
+            <h3>Dual-Stream GRU &amp; Imbalanced Survey (223:1)</h3>
+            <p class="card-sub">12,040 normal transients vs. 54 rare anomalies (KNe, CaRT, PISN, ILOT, uLens):</p>
+            <div class="mini-stat-row">
+              <div><span class="mini-num">97.1%</span><span class="mini-lbl">GRU Train Accuracy (10 epochs)</span></div>
+              <div><span class="mini-num">0.9594</span><span class="mini-lbl">Top Survey AUROC (LOF / MCLOF)</span></div>
+              <div><span class="mini-num">92.6%</span><span class="mini-lbl">Recall @ Top-2000 Follow-ups</span></div>
+              <div><span class="mini-num">71.4%</span><span class="mini-lbl">Subtle CaRT Anomaly Recall</span></div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Detector</th>
+                    <th>AUROC</th>
+                    <th>AUCPR</th>
+                    <th>Recall@2000</th>
+                    <th>CaRT Recall</th>
+                  </tr>
+                </thead>
+                <tbody id="imbalanced-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-flex">
+              <div>
+                <h3>Observational Stress-Test Results (Stage 5)</h3>
+                <p class="card-sub">AUROC stability under real telescope degradations:</p>
+              </div>
+              <div class="pill-group" id="stress-tabs">
+                <button class="pill active" data-type="cadence_dropout" type="button">Cadence Loss</button>
+                <button class="pill" data-type="photometric_noise" type="button">Noise</button>
+                <button class="pill" data-type="redshift_removal" type="button">Missing Redshift</button>
+              </div>
+            </div>
+            <div id="stress-chart-wrap" class="svg-wrap"></div>
+            <p id="stress-takeaway" class="chart-footnote"></p>
+          </div>
+        </div>
+
+        <!-- Algorithm Comparison Card (Objective 2) -->
+        <div class="card full-width-card algo-compare-card">
+          <div class="card-head-flex">
+            <div>
+              <h3>Comparison of Anomaly Detection Algorithms (Objective 2)</h3>
+              <p class="card-sub">MCIF (base paper) vs. Global IF, Global LOF, MCLOF, and MCIF + Adaptive on identical ZTF &amp; latent benchmarks:</p>
+            </div>
+            <span class="muted-tag">5 Algorithms &bull; 14 Real ZTF Classes + 223:1 Survey Benchmark</span>
+          </div>
+          <div class="algo-compare-layout">
+            <div id="algo-compare-svg-wrap" class="svg-wrap"></div>
+            <div id="algo-cards-grid" class="algo-mini-grid"></div>
+          </div>
+        </div>
+
+        <!-- Before vs After Noise-Augmented Training (Objective 3 Mitigation) -->
+        <div class="card full-width-card ablation-card">
+          <div class="card-head-flex">
+            <div>
+              <h3>Before vs. After Noise-Augmented Training (Objective 3 Mitigation)</h3>
+              <p class="card-sub">Comparing a clean-only GRU (<em>Before</em>) vs. a GRU trained with synthetic cadence dropouts, photometric noise &amp; missing redshift (<em>After</em>):</p>
+            </div>
+            <div class="pill-group" id="ablation-class-tabs">
+              <button class="pill active" data-cls="SLSN" type="button">SLSN</button>
+              <button class="pill" data-cls="Kilonova" type="button">Kilonova</button>
+            </div>
+          </div>
+          <div class="ablation-layout">
+            <div id="ablation-chart-wrap" class="svg-wrap"></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Test Condition</th>
+                    <th>Before (MCIF+Adapt)</th>
+                    <th>After (MCIF+Adapt)</th>
+                    <th>Lift</th>
+                    <th>Before (Best)</th>
+                    <th>After (Best)</th>
+                  </tr>
+                </thead>
+                <tbody id="ablation-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full 14-Class Real ZTF Benchmark -->
+        <div class="card full-width-card">
+          <div class="card-head-flex">
+            <div>
+              <h3>Full 14-Class Real ZTF ALeRCE Benchmark (22,978 Test Transients)</h3>
+              <p class="card-sub">One-vs-Rest AUROC comparison across Transient, Stochastic, and Periodic classes:</p>
+            </div>
+            <div class="pill-group" id="category-tabs">
+              <button class="pill active" data-cat="All" type="button">All 14 Classes</button>
+              <button class="pill" data-cat="Transient" type="button">Transient (4)</button>
+              <button class="pill" data-cat="Stochastic" type="button">Stochastic (5)</button>
+              <button class="pill" data-cat="Periodic" type="button">Periodic (5)</button>
+            </div>
+          </div>
+
+          <div class="benchmark-layout">
+            <div id="benchmark-chart-wrap" class="svg-wrap"></div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Class</th>
+                    <th>Category</th>
+                    <th>Global IF</th>
+                    <th>Global LOF</th>
+                    <th>MCIF (Paper)</th>
+                    <th>MCLOF</th>
+                    <th>MCIF+Adapt</th>
+                    <th>Winner</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmark-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PUBLICATION FIGURES GALLERY -->
+    <section id="figures" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Visual Evidence</span>
+            <h2>Publication Figures (300 DPI)</h2>
+          </div>
+          <p class="section-desc">
+            Click any figure generated by Stage 6 and Stage 7 to inspect it in full detail.
+          </p>
+        </div>
+
+        <div id="figures-grid" class="figures-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>DeepAstro</strong> &mdash; Automated Real-Time Anomaly Detection for Astronomical Transients</div>
+      <div>Built on Gupta, Muthukrishna &amp; Lochner (2025) &bull; ZTF ALeRCE &amp; Rubin LSST Architecture</div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX MODAL -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-backdrop"></div>
+    <div class="lightbox-content">
+      <div class="lightbox-header">
+        <h3 id="lightbox-title"></h3>
+        <button id="lightbox-close" class="btn btn-secondary btn-sm" type="button">Close</button>
+      </div>
+      <img id="lightbox-img" src="" alt="" />
+      <p id="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

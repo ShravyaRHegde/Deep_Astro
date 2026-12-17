@@ -18,9 +18,10 @@
 | **Stage 4: Dataset Ingestion & Cleaning** | Real ZTF ALeRCE (`92,311` Train / `22,978` Test Clean Objects) | **Done** | `src/data_cleaning.py`, `data/processed/dataset_summary.json` |
 | **Stage 5: Anomaly Algorithms & Thresholding** | Global IF, MCIF, Global LOF, MCLOF + Adaptive Scoring | **Done** | `src/anomaly/detectors.py`, `src/thresholding/adaptive.py` |
 | **Stage 6: Empirical Benchmark & GRU Demo** | 14-Class ZTF Benchmark + End-to-End GRU + MCIF Demo | **Done** | `results/benchmark_all_14_classes.csv`, `experiments/demo_gru.py`, [docs/BENCHMARK_RESULTS.md](docs/BENCHMARK_RESULTS.md) |
-| **Stage 7: Observational Stress Testing** | Cadence Dropout (`20–80%`), Photometric Noise (`x1.5–x3.0`), Redshift Degradation | **Done** | `src/stress_test/degradations.py`, `experiments/run_stress_testing.py`, `results/stress_test_degradation.csv`, [docs/STRESS_TEST_RESULTS.md](docs/STRESS_TEST_RESULTS.md) |
+| **Stage 7: Observational Stress Testing** | Cadence Dropout (`20–80%`), Photometric Noise (`x1.5–x3.0`), Redshift Degradation + Noise-Augmented GRU Ablation | **Done** | `src/stress_test/degradations.py`, `experiments/run_stress_testing.py`, `experiments/run_noise_augmentation.py`, `results/stress_test_degradation.csv`, `results/noise_augmentation_ablation.csv`, [docs/STRESS_TEST_RESULTS.md](docs/STRESS_TEST_RESULTS.md) |
 | **Stage 8: Scientific Visualizations** | 300 DPI ROC, 14-Class Win Distribution, Adaptive Lift & 2D Manifold Plots | **Done** | `src/visualization/plots.py`, `experiments/generate_figures.py`, `figures/`, [docs/FIGURES_GUIDE.md](docs/FIGURES_GUIDE.md) |
 | **Stage 9: Real-Time Alert Stream** | `-30` to `+70`d Streaming GRU (`HostClassifier.h5`) + Early Detection Trajectories | **Done** | `src/streaming/alert_stream.py`, `experiments/run_realtime_stream.py`, `results/realtime_trajectories.csv`, [docs/REALTIME_STREAMING.md](docs/REALTIME_STREAMING.md) |
+| **Presentation Web UI** | Interactive Space-Themed Dashboard (Light Curves, Features, Results & Ablation) | **Done** | `web/server.py`, `web/index.html`, `web/styles.css`, `web/app.js`, [docs/UI_SCREENSHOTS.md](docs/UI_SCREENSHOTS.md) |
 | **Next: Final Capstone Report** | Consolidated Report & Presentation Slide Deck | Pending | See [STAGES.md](STAGES.md) (Stage 8) |
 
 > 📋 **Detailed Roadmap & Status Log**: See [STAGES.md](STAGES.md) and [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the full stage breakdown and verification audit.
@@ -151,9 +152,10 @@ Deep_Astro/
 │   ├── DATA_STRATEGY.md                # Data subsampling, memory safety & accuracy proofs
 │   ├── DATASET_SPLIT_GUIDE.md          # Identical test-set splitting protocol
 │   ├── BENCHMARK_RESULTS.md            # Full 14-class ZTF real-data evaluation
-│   ├── STRESS_TEST_RESULTS.md          # Stage 5 cadence, noise & redshift results
+│   ├── STRESS_TEST_RESULTS.md          # Stage 5 cadence, noise, redshift & ablation results
 │   ├── FIGURES_GUIDE.md                # Stage 6 figure interpretations & usage
 │   ├── REALTIME_STREAMING.md           # Stage 7 alert streaming & lead-time results
+│   ├── UI_SCREENSHOTS.md               # Presentation UI screenshots placeholder
 │   └── PROJECT_STATUS.md               # Engineering status & completion audit
 │
 ├── src/                                # Modular Source Code Package
@@ -186,13 +188,21 @@ Deep_Astro/
 │   ├── real_data_benchmark.py          # Full 14-class ZTF real-data benchmark
 │   ├── demo_gru.py                     # End-to-end Dual-Stream GRU + MCIF + Adaptive demo
 │   ├── run_stress_testing.py           # Stage 5 observational stress-testing suite
+│   ├── run_noise_augmentation.py       # Before vs. after noise-augmented GRU ablation
 │   ├── generate_figures.py             # Stage 6 publication figure generator
 │   └── run_realtime_stream.py          # Stage 7 real-time streaming trajectory runner
+│
+├── web/                                # Interactive Space-Themed Presentation Web UI
+│   ├── server.py                       # Local HTTP server & /api/dashboard JSON backend
+│   ├── index.html                      # Home, light curves, features, results & figures
+│   ├── styles.css                      # Deep-space blue observatory styling
+│   └── app.js                          # Interactive SVG charts, stream player & filters
 │
 ├── results/                            # Benchmark, Stress-Test & Streaming CSVs
 │   ├── benchmark_all_14_classes.csv
 │   ├── benchmark_transient.csv
 │   ├── stress_test_degradation.csv
+│   ├── noise_augmentation_ablation.csv
 │   └── realtime_trajectories.csv
 │
 ├── figures/                            # Generated 300 DPI Publication Figures
@@ -269,6 +279,18 @@ Generates 300 DPI figures in `figures/` (`roc_curves_comparison.png`, `model_win
 python experiments/run_realtime_stream.py
 ```
 Loads `astromcad`'s `HostClassifier.h5` GRU weights, streams alerts at 1-day intervals (`-30` to `+70` days), exports `results/realtime_trajectories.csv`, and plots `figures/realtime_anomaly_trajectories.png` ([docs/REALTIME_STREAMING.md](docs/REALTIME_STREAMING.md)).
+
+#### G. Objective 3 Before vs. After Noise-Augmented Training Ablation:
+```bash
+python experiments/run_noise_augmentation.py
+```
+Trains clean-only vs. noise/dropout/redshift-augmented GRU encoders and exports recovery AUROC metrics to `results/noise_augmentation_ablation.csv`.
+
+#### H. Launch the Interactive Presentation Web UI:
+```bash
+python web/server.py
+```
+Open `http://127.0.0.1:8050` in your browser to explore live object light curves, key driving features, 5-algorithm comparisons, before-vs-after noise augmentation charts, and 300 DPI figures.
 
 #### Real-Data Benchmark Output (Mean AUROC Across All 14 Classes):
 ```text

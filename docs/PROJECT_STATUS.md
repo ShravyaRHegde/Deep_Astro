@@ -91,6 +91,10 @@ This document provides a complete audit of all engineering and research tasks co
 - **Stage 7 Real-Time Alert Stream & Pre-Trained GRU Pipeline**:
   - Implemented [`src/streaming/alert_stream.py`](../src/streaming/alert_stream.py) and [`experiments/run_realtime_stream.py`](../experiments/run_realtime_stream.py), loading `astromcad`'s `HostClassifier.h5` GRU weights (`124,942` params) and tracking 1-day anomaly score trajectories from `-30` to `+70` days.
   - Exported `1,818` trajectory rows to [`results/realtime_trajectories.csv`](../results/realtime_trajectories.csv), plotted [`figures/realtime_anomaly_trajectories.png`](../figures/realtime_anomaly_trajectories.png), and documented early-detection lead times in [docs/REALTIME_STREAMING.md](REALTIME_STREAMING.md).
+- **Objective 3 Before vs. After Noise-Augmented Training Ablation**:
+  - Implemented [`experiments/run_noise_augmentation.py`](../experiments/run_noise_augmentation.py) comparing clean-only GRU training vs. cadence/noise/redshift-augmented GRU training across 6 test conditions, exporting [`results/noise_augmentation_ablation.csv`](../results/noise_augmentation_ablation.csv) (lifting `MCIF+Adaptive` AUROC by `+0.4675` on `SLSN` at `40%` dropout and `+0.1983` on `Kilonova` at `100%` missing redshift).
+- **Interactive Presentation Web UI (`web/`)**:
+  - Built space-themed local presentation dashboard ([`web/server.py`](../web/server.py), [`web/index.html`](../web/index.html), [`web/styles.css`](../web/styles.css), [`web/app.js`](../web/app.js)) displaying interactive object light curves, feature drivers, 5-algorithm comparisons, before/after noise-augmentation results, 14-class benchmark explorer, and 300 DPI figures gallery, plus [`docs/UI_SCREENSHOTS.md`](UI_SCREENSHOTS.md).
 
 ---
 

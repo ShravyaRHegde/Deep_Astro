@@ -75,6 +75,7 @@ The following stages have been implemented, tested, and integrated into `main`:
 * **Key Deliverables**:
   * Unified 3D sequential light-curve/context degradations and 2D tabular sweep helpers in [`src/stress_test/degradations.py`](src/stress_test/degradations.py).
   * Implemented dual-mode experiment runner [`experiments/run_stress_testing.py`](experiments/run_stress_testing.py) (`--mode real` for ZTF Parquet and `--mode gru` for Dual-Stream GRU light-curve + context sweeps across cadence dropout `20–80%`, photometric noise `x1.5–x3.0`, and `photo_z` / `25–100%` missing redshift).
+  * Implemented before-vs-after noise/dropout-augmented GRU training ablation in [`experiments/run_noise_augmentation.py`](experiments/run_noise_augmentation.py) (`results/noise_augmentation_ablation.csv`), demonstrating `+0.4675` AUROC recovery on `SLSN` at `40%` cadence dropout and `+0.1983` on `Kilonova` at `100%` missing redshift.
   * Recorded verified outputs in [`results/stress_test_degradation.csv`](results/stress_test_degradation.csv) and [docs/STRESS_TEST_RESULTS.md](docs/STRESS_TEST_RESULTS.md).
 
 ### Stage 6: Scientific Visualization & Plotting Suite
@@ -91,6 +92,12 @@ The following stages have been implemented, tested, and integrated into `main`:
   * Implemented [`src/streaming/alert_stream.py`](src/streaming/alert_stream.py) (`load_pretrained_astromcad_encoder`, `RealTimeAlertStream`, `compute_first_detection_day`) loading `astromcad` `HostClassifier.h5` weights (`124,942` params) in Keras 3.
   * Implemented [`experiments/run_realtime_stream.py`](experiments/run_realtime_stream.py) evaluating 1-day trajectories from `-30` to `+70` days (`1,818` rows across normal & anomalous classes).
   * Saved trajectory data to [`results/realtime_trajectories.csv`](results/realtime_trajectories.csv), plot to [`figures/realtime_anomaly_trajectories.png`](figures/realtime_anomaly_trajectories.png), and documentation to [docs/REALTIME_STREAMING.md](docs/REALTIME_STREAMING.md).
+
+### Interactive Presentation Web UI (`web/`)
+* **Status**: **Completed** (verified locally on `http://127.0.0.1:8050`)
+* **Key Deliverables**:
+  * Built [`web/server.py`](web/server.py), [`web/index.html`](web/index.html), [`web/styles.css`](web/styles.css), and [`web/app.js`](web/app.js) featuring a space-themed blue UI with interactive light-curve & anomaly trajectory playback, key feature drivers, 5-algorithm comparisons, before-vs-after noise-augmented training charts, 14-class benchmark filtering, and the 300 DPI figures gallery.
+  * Added [`docs/UI_SCREENSHOTS.md`](docs/UI_SCREENSHOTS.md) for storing UI screenshots.
 
 ---
 

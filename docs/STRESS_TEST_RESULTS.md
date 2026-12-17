@@ -85,6 +85,27 @@ This document reports the verified Stage 5 stress-testing results produced by [`
 
 ---
 
+## Experiment D: Before vs. After Noise-Augmented GRU Training (Objective 3 Mitigation)
+
+To test whether training-time robustness augmentation recovers performance under degraded alert streams, [`experiments/run_noise_augmentation.py`](../experiments/run_noise_augmentation.py) compares a clean-only GRU (**Before**) against a GRU trained with `45%` cadence dropout, `2.2x` photometric noise, and `50%` missing host redshift (**After**). Full metrics are saved in [`results/noise_augmentation_ablation.csv`](../results/noise_augmentation_ablation.csv).
+
+| Test Condition | Anomaly Class | Before (MCIF+Adapt) | After (MCIF+Adapt) | Lift (`MCIF+Adapt`) | Before (Best) | After (Best) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Clean Baseline** | SLSN | 1.0000 | 1.0000 | +0.0000 | 1.0000 | 1.0000 |
+| **Clean Baseline** | Kilonova | 0.7704 | **0.8696** | **+0.0992** | 0.8038 | **0.9167** |
+| **40% Cadence Dropout** | SLSN | 0.5138 | **0.9813** | **+0.4675** | 0.7383 | **1.0000** |
+| **40% Cadence Dropout** | Kilonova | 0.3429 | **0.5038** | **+0.1608** | 0.3538 | **0.8258** |
+| **60% Cadence Dropout** | SLSN | 0.2313 | **0.6554** | **+0.4242** | 0.3538 | **0.9342** |
+| **60% Cadence Dropout** | Kilonova | 0.4448 | 0.3367 | -0.1081 | 0.4469 | **0.5229** |
+| **2.0x Photometric Noise** | SLSN | 0.9738 | **1.0000** | **+0.0263** | 0.9983 | **1.0000** |
+| **2.0x Photometric Noise** | Kilonova | 0.5613 | **0.6996** | **+0.1383** | 0.6846 | **0.7529** |
+| **3.0x Photometric Noise** | SLSN | 0.8163 | **0.9313** | **+0.1150** | 0.9350 | 0.9313 |
+| **3.0x Photometric Noise** | Kilonova | 0.4679 | **0.5400** | **+0.0721** | 0.5354 | **0.5400** |
+| **100% Missing Redshift** | SLSN | 1.0000 | 1.0000 | +0.0000 | 1.0000 | 1.0000 |
+| **100% Missing Redshift** | Kilonova | 0.6450 | **0.8433** | **+0.1983** | 0.7658 | **0.9063** |
+
+---
+
 ## How to Reproduce
 
 ```bash
@@ -96,4 +117,7 @@ python experiments/run_stress_testing.py --mode gru
 
 # Explicit real ZTF tabular stress test (requires data/processed/clean_train.parquet & clean_test.parquet)
 python experiments/run_stress_testing.py --mode real
+
+# Before vs. after noise-augmented training ablation
+python experiments/run_noise_augmentation.py
 ```
