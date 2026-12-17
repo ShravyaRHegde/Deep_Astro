@@ -6,23 +6,27 @@
   <title>DeepAstro — Real-Time Astronomical Anomaly Detection</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <!-- Ambient Background Layers & Pointer Differentiation -->
+  <!-- Full-Page Living Red-to-Black Cosmos Backdrop + Pointer Aura -->
   <div class="cosmos-backdrop" aria-hidden="true">
-    <div class="cosmos-gradient"></div>
-    <div class="cosmos-grid"></div>
+    <div class="cosmos-nebula-mesh"></div>
+    <canvas id="cosmos-canvas" class="cosmos-canvas"></canvas>
+    <div class="cosmos-vignette"></div>
     <div id="ambient-spotlight" class="ambient-spotlight"></div>
   </div>
+
+  <!-- Floating Interactive Cursor Ring -->
   <div id="cursor-ring" class="cursor-ring" aria-hidden="true">
     <span class="cursor-ring-label"></span>
   </div>
   <div id="chart-tooltip" class="chart-tooltip hidden" role="status" aria-live="polite"></div>
 
-  <header class="topbar">
-    <div class="container topbar-inner">
+  <!-- Floating Detached Glass Navbar -->
+  <header class="topbar-shell">
+    <div class="topbar spotlight-surface">
       <a href="#home" class="brand interactive-target" data-cursor="Home">
         <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-text">DeepAstro</span>
@@ -45,14 +49,11 @@
   </header>
 
   <main>
-    <!-- HOME / HERO SECTION -->
+    <!-- FULL-BLEED CINEMATIC HERO -->
     <section id="home" class="hero-section">
       <div class="container">
-        <div class="hero-card spotlight-surface">
-          <canvas id="galaxy-canvas" class="galaxy-canvas" aria-hidden="true"></canvas>
-          <div class="hero-glass-scrim" aria-hidden="true"></div>
-
-          <div class="hero-content">
+        <div class="hero-stage">
+          <div class="hero-editorial">
             <div class="hero-top-meta">
               <span class="eyebrow">Time-Domain Astrophysics &amp; Machine Learning</span>
               <span class="observatory-badge">
@@ -60,7 +61,12 @@
                 Open-World Latent Manifold
               </span>
             </div>
-            <h1 class="hero-title">DeepAstro</h1>
+
+            <h1 class="hero-title">
+              <span class="hero-title-main">DeepAstro</span>
+              <span class="hero-title-poetic"><em>Listening for</em> cosmic anomalies.</span>
+            </h1>
+
             <p class="hero-subtitle">
               Automated real-time anomaly detection for exploding stars and rare cosmic transients.
               Instead of forcing unknown events into standard textbook labels, DeepAstro learns the
@@ -69,66 +75,101 @@
             </p>
 
             <div class="hero-actions">
-              <a href="#light-curves" class="btn btn-primary interactive-target" data-cursor="Open">
+              <a href="#light-curves" class="btn btn-primary interactive-target" data-cursor="Launch">
                 <span>Explore Object Light Curves</span>
                 <span class="btn-arrow" aria-hidden="true">&#8599;</span>
               </a>
-              <a href="#results" class="btn btn-secondary interactive-target" data-cursor="Inspect">
+              <a href="#results" class="btn btn-secondary interactive-target" data-cursor="Metrics">
                 <span>View Model Results &amp; Accuracy</span>
               </a>
             </div>
           </div>
+
+          <!-- Floating Frosted Observatory Lens HUD -->
+          <aside class="hero-lens-card spotlight-surface reveal-item" aria-label="Observatory Telemetry">
+            <div class="lens-orb-wrap" aria-hidden="true">
+              <div class="lens-ring lens-ring-outer"></div>
+              <div class="lens-ring lens-ring-mid"></div>
+              <div class="lens-ring lens-ring-inner"></div>
+              <div class="lens-core"></div>
+            </div>
+            <div class="lens-meta-top">
+              <span class="lens-tag">LIVE ARCHIVE TELEMETRY</span>
+              <span class="lens-coord">RA 14h 19m &bull; DEC +52&deg;</span>
+            </div>
+            <div class="lens-readout">
+              <div class="lens-stat">
+                <span class="lens-stat-val">100D</span>
+                <span class="lens-stat-lbl">Latent Profile</span>
+              </div>
+              <div class="lens-stat">
+                <span class="lens-stat-val">z +1.78</span>
+                <span class="lens-stat-lbl">Alert Gate</span>
+              </div>
+              <div class="lens-stat">
+                <span class="lens-stat-val">14</span>
+                <span class="lens-stat-lbl">ZTF Classes</span>
+              </div>
+            </div>
+            <a href="#light-curves" class="lens-jump interactive-target" data-cursor="Stream">
+              <span>Inspect Kilonova &amp; CaRT Stream</span>
+              <span>&#8594;</span>
+            </a>
+          </aside>
         </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-card spotlight-surface reveal-item">
+        <!-- Architectural Glass Stat Ribbon -->
+        <div class="kpi-ribbon spotlight-surface reveal-item">
+          <div class="kpi-cell">
             <div class="kpi-label">Clean ZTF Dataset</div>
             <div class="kpi-value">115,289</div>
             <div class="kpi-note">92,311 train &bull; 22,978 test across 14 classes</div>
           </div>
-          <div class="kpi-card spotlight-surface reveal-item">
+          <div class="kpi-cell">
             <div class="kpi-label">GRU Classifier Accuracy</div>
             <div class="kpi-value">97.1%</div>
             <div class="kpi-note">Dual-Stream GRU (96.2% latent compression)</div>
           </div>
-          <div class="kpi-card spotlight-surface reveal-item">
+          <div class="kpi-cell">
             <div class="kpi-label">14-Class Real AUROC</div>
             <div class="kpi-value">0.6506</div>
             <div class="kpi-note">MCIF top mean (peak 0.9840 on LPV, 0.9521 CV/Nova)</div>
           </div>
-          <div class="kpi-card spotlight-surface reveal-item">
+          <div class="kpi-cell">
             <div class="kpi-label">Early Alert Lead Time</div>
             <div class="kpi-value">0&ndash;3 days</div>
             <div class="kpi-note">Post-trigger detection on Kilonova, CaRT &amp; PISN</div>
           </div>
         </div>
 
-        <div class="card pipeline-card spotlight-surface reveal-item">
+        <!-- Orbital 4-Step Pipeline -->
+        <div class="pipeline-showcase reveal-item">
           <div class="section-head-inline">
-            <h2>How DeepAstro Works (4 Simple Steps)</h2>
+            <h2>How DeepAstro Works <em>(4 Simple Steps)</em></h2>
             <span class="muted-tag">Why standard classifiers fail vs. our open-world approach</span>
           </div>
           <div class="pipeline-steps">
-            <div class="step-box spotlight-surface interactive-target" tabindex="0" data-step="0" data-cursor="Step 01">
-              <div class="step-num">01</div>
+            <div class="step-box glass-plate spotlight-surface interactive-target" tabindex="0" data-step="0" data-cursor="Step 01">
+              <span class="step-watermark" aria-hidden="true">01</span>
+              <div class="step-num">STAGE 01</div>
               <h3>Observe Brightness</h3>
               <p>Telescopes capture brightness (<em>flux</em>), uncertainty, time, and filter color (<em>g</em> / <em>r</em> bands) plus host redshift.</p>
             </div>
-            <div class="step-arrow" aria-hidden="true">&rarr;</div>
-            <div class="step-box spotlight-surface interactive-target" tabindex="0" data-step="1" data-cursor="Step 02">
-              <div class="step-num">02</div>
+            <div class="step-box glass-plate spotlight-surface interactive-target" tabindex="0" data-step="1" data-cursor="Step 02">
+              <span class="step-watermark" aria-hidden="true">02</span>
+              <div class="step-num">STAGE 02</div>
               <h3>Compress with GRU</h3>
               <p>A Dual-Stream GRU network summarizes up to 656 epochs into a compact <strong>100-number</strong> latent profile.</p>
             </div>
-            <div class="step-arrow" aria-hidden="true">&rarr;</div>
-            <div class="step-box spotlight-surface interactive-target" tabindex="0" data-step="2" data-cursor="Step 03">
-              <div class="step-num">03</div>
+            <div class="step-box glass-plate spotlight-surface interactive-target" tabindex="0" data-step="2" data-cursor="Step 03">
+              <span class="step-watermark" aria-hidden="true">03</span>
+              <div class="step-num">STAGE 03</div>
               <h3>Check Known Classes</h3>
               <p>Separate Isolation Forest &amp; density boundaries test whether the object fits <em>any</em> normal class.</p>
             </div>
-            <div class="step-arrow" aria-hidden="true">&rarr;</div>
-            <div class="step-box spotlight-surface interactive-target" tabindex="0" data-step="3" data-cursor="Step 04">
-              <div class="step-num">04</div>
+            <div class="step-box glass-plate spotlight-surface interactive-target" tabindex="0" data-step="3" data-cursor="Step 04">
+              <span class="step-watermark" aria-hidden="true">04</span>
+              <div class="step-num">STAGE 04</div>
               <h3>Adaptive Alert Queue</h3>
               <p>Scores are standardized per class cluster so subtle anomalies like CaRTs surface for follow-up.</p>
             </div>
@@ -137,13 +178,15 @@
       </div>
     </section>
 
+    <div class="chapter-divider" aria-hidden="true"><span></span></div>
+
     <!-- INTERACTIVE LIGHT CURVE & STREAMING ANOMALY SECTION -->
     <section id="light-curves" class="section">
       <div class="container">
         <div class="section-header">
           <div>
             <span class="section-kicker">Interactive Observatory View</span>
-            <h2>Light Curve &amp; Real-Time Anomaly Trajectory</h2>
+            <h2>Light Curve &amp; <em>Real-Time</em> Anomaly Trajectory</h2>
           </div>
           <p class="section-desc">
             Select an astronomical object below and drag the observation day slider (or press Play)
@@ -151,7 +194,7 @@
           </p>
         </div>
 
-        <div class="card explorer-card spotlight-surface reveal-item">
+        <div class="card glass-plate explorer-card spotlight-surface reveal-item">
           <div class="explorer-controls">
             <div class="control-group">
               <label for="object-select">Astronomical Object</label>
@@ -197,17 +240,178 @@
           </div>
 
           <div id="stream-status-bar" class="status-strip"></div>
+
+          <!-- FEATURE 1: LIVE WHAT-IF STRESS & THRESHOLD SANDBOX -->
+          <div class="whatif-sandbox">
+            <div class="whatif-head">
+              <div>
+                <h3>Live &ldquo;What-If&rdquo; Observational Stress &amp; Threshold Sandbox</h3>
+                <p class="muted-small">Perturbs the selected object on the server using <code>degradations.py</code> and recomputes GRU + MCIF scores live.</p>
+              </div>
+              <div class="whatif-head-right">
+                <span id="live-engine-pill" class="live-pill warming">Warming Live GRU...</span>
+                <button id="run-sim-btn" class="btn btn-primary btn-sm interactive-target" data-cursor="Simulate" type="button">Run Live Simulation</button>
+                <button id="reset-sim-btn" class="btn btn-secondary btn-sm interactive-target" data-cursor="Reset" type="button">Reset Baseline</button>
+              </div>
+            </div>
+
+            <div class="whatif-controls-grid">
+              <div class="whatif-control">
+                <div class="slider-top">
+                  <label for="sim-dropout">Cadence Dropout</label>
+                  <strong id="sim-dropout-val">0%</strong>
+                </div>
+                <input id="sim-dropout" type="range" min="0" max="80" step="10" value="0" />
+              </div>
+
+              <div class="whatif-control">
+                <div class="slider-top">
+                  <label for="sim-noise">Photometric Noise</label>
+                  <strong id="sim-noise-val">1.0&times;</strong>
+                </div>
+                <input id="sim-noise" type="range" min="1.0" max="3.0" step="0.25" value="1.0" />
+              </div>
+
+              <div class="whatif-control">
+                <div class="slider-top">
+                  <label for="sim-thresh">Threshold Percentile</label>
+                  <strong id="sim-thresh-val">95%</strong>
+                </div>
+                <input id="sim-thresh" type="range" min="90" max="99" step="1" value="95" />
+              </div>
+
+              <div class="whatif-control">
+                <label for="sim-redshift">Host Redshift Condition</label>
+                <select id="sim-redshift">
+                  <option value="exact">Exact Spectroscopic z</option>
+                  <option value="photo_z">Noisy Photo-z (&sigma;=0.05(1+z))</option>
+                  <option value="no_z">Missing Redshift (z = 0)</option>
+                </select>
+              </div>
+
+              <div class="whatif-control">
+                <label for="sim-model">GRU Encoder Variant</label>
+                <select id="sim-model">
+                  <option value="clean">Clean-Trained GRU</option>
+                  <option value="augmented">Noise-Augmented GRU</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- FEATURE 2: LIVE PER-CLASS SIMILARITY BREAKDOWN -->
+          <div id="per-class-panel" class="per-class-panel">
+            <div class="chart-title-row">
+              <h3>Per-Class Similarity Breakdown &mdash; &ldquo;Why Was It Flagged?&rdquo; <span id="per-class-day-tag" class="muted-small"></span></h3>
+              <span id="per-class-summary" class="muted-small">Run live simulation or scrub epoch to inspect per-class MCIF z-distances.</span>
+            </div>
+            <div id="per-class-svg-wrap" class="svg-wrap"></div>
+          </div>
+        </div>
+
+        <!-- FEATURES 3 & 4: LIVE ML WORKBENCH (CUSTOM TRANSIENT + SURVEY TRIAGE FEED) -->
+        <div class="live-workbench-grid">
+          <!-- FEATURE 3: LIVE CUSTOM TRANSIENT GENERATOR & CSV UPLOAD -->
+          <div class="card glass-plate spotlight-surface reveal-item">
+            <div class="card-head-flex">
+              <div>
+                <h3>Custom Transient Generator &amp; CSV Scorer</h3>
+                <p class="card-sub">Synthesize an arbitrary light curve or upload <code>day,flux,err,band</code> rows and score live with <code>HostClassifier.h5</code> + MCIF.</p>
+              </div>
+              <button id="score-custom-btn" class="btn btn-primary btn-sm interactive-target" data-cursor="Score" type="button">Score with Live GRU</button>
+            </div>
+
+            <div class="custom-sliders-grid">
+              <div class="whatif-control">
+                <div class="slider-top"><label for="custom-peak-flux">Peak Brightness</label><strong id="custom-peak-flux-val">4.5</strong></div>
+                <input id="custom-peak-flux" type="range" min="0.5" max="9.0" step="0.2" value="4.5" />
+              </div>
+              <div class="whatif-control">
+                <div class="slider-top"><label for="custom-peak-day">Peak Day</label><strong id="custom-peak-day-val">+4d</strong></div>
+                <input id="custom-peak-day" type="range" min="-5" max="35" step="1" value="4" />
+              </div>
+              <div class="whatif-control">
+                <div class="slider-top"><label for="custom-rise">Rise Width</label><strong id="custom-rise-val">2.0d</strong></div>
+                <input id="custom-rise" type="range" min="1.0" max="15.0" step="0.5" value="2.0" />
+              </div>
+              <div class="whatif-control">
+                <div class="slider-top"><label for="custom-fade">Fade Width</label><strong id="custom-fade-val">5.0d</strong></div>
+                <input id="custom-fade" type="range" min="2.0" max="25.0" step="0.5" value="5.0" />
+              </div>
+              <div class="whatif-control">
+                <div class="slider-top"><label for="custom-z">Redshift (z)</label><strong id="custom-z-val">0.04</strong></div>
+                <input id="custom-z" type="range" min="0.00" max="0.90" step="0.02" value="0.04" />
+              </div>
+              <div class="whatif-control csv-upload-box">
+                <label for="custom-csv-input">Or Upload CSV (day,flux,err,band)</label>
+                <div class="csv-btn-row">
+                  <input id="custom-csv-input" type="file" accept=".csv,.txt" />
+                  <button id="clear-csv-btn" class="btn btn-secondary btn-sm" type="button">Use Sliders</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="custom-result-box" class="custom-result-box">
+              <span class="muted-small">Adjust sliders or upload a CSV, then click <strong>Score with Live GRU</strong>.</span>
+            </div>
+            <div id="custom-lc-svg-wrap" class="svg-wrap"></div>
+          </div>
+
+          <!-- FEATURE 4: REAL-TIME SURVEY ALERT TRIAGE FEED -->
+          <div class="card glass-plate spotlight-surface reveal-item">
+            <div class="card-head-flex">
+              <div>
+                <h3>Live Survey Alert Triage Feed</h3>
+                <p class="card-sub">Simulates incoming ZTF/LSST alerts scored live and auto-ranked into a follow-up queue.</p>
+              </div>
+              <div class="pill-group">
+                <select id="triage-variant-select" class="compact-select">
+                  <option value="clean">Clean GRU</option>
+                  <option value="augmented">Augmented GRU</option>
+                </select>
+                <button id="triage-start-btn" class="btn btn-primary btn-sm interactive-target" data-cursor="Stream" type="button">Start Live Stream</button>
+                <button id="triage-clear-btn" class="btn btn-secondary btn-sm" type="button">Clear</button>
+              </div>
+            </div>
+
+            <div id="triage-stats" class="triage-stats-row">
+              <div><span class="mini-num" id="triage-total">0</span><span class="mini-lbl">Alerts Scanned</span></div>
+              <div><span class="mini-num" id="triage-flagged">0</span><span class="mini-lbl">Flagged Follow-Up</span></div>
+              <div><span class="mini-num" id="triage-true-recall">--</span><span class="mini-lbl">Rare Anomaly Recall</span></div>
+            </div>
+
+            <div class="table-scroll triage-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Alert ID</th>
+                    <th>Phase</th>
+                    <th>Closest Class</th>
+                    <th>Adaptive z</th>
+                    <th>Priority</th>
+                    <th>True Type</th>
+                  </tr>
+                </thead>
+                <tbody id="triage-table-body">
+                  <tr><td colspan="7" class="muted-small">Press <strong>Start Live Stream</strong> to ingest and score alerts in real time.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
+    <div class="chapter-divider" aria-hidden="true"><span></span></div>
+
     <!-- MAIN FEATURES SECTION -->
-    <section id="features" class="section section-alt">
+    <section id="features" class="section">
       <div class="container">
         <div class="section-header">
           <div>
             <span class="section-kicker">Model Interpretability</span>
-            <h2>Main Features Driving the Model&rsquo;s Conclusion</h2>
+            <h2>Main Features Driving the Model&rsquo;s <em>Conclusion</em></h2>
           </div>
           <p class="section-desc">
             DeepAstro combines sequential light-curve measurements with contextual and astrophysical
@@ -216,8 +420,8 @@
           </p>
         </div>
 
-        <div class="two-col-layout">
-          <div class="card spotlight-surface reveal-item">
+        <div class="bento-features-layout">
+          <div class="card glass-plate spotlight-surface reveal-item">
             <h3>1. Dual-Stream Neural Inputs (Sequential + Context)</h3>
             <p class="card-sub">Fed directly into the GRU without risky light-curve interpolation:</p>
             <div class="signal-list">
@@ -252,7 +456,7 @@
             </div>
           </div>
 
-          <div class="card spotlight-surface reveal-item">
+          <div class="card glass-plate spotlight-surface reveal-item">
             <h3>2. Top Astrophysical Feature Drivers (186 ZTF Features)</h3>
             <p class="card-sub">Verified impact across our 14-class benchmark and Stage 5 stress tests:</p>
             <div class="feature-bars">
@@ -306,13 +510,15 @@
       </div>
     </section>
 
+    <div class="chapter-divider" aria-hidden="true"><span></span></div>
+
     <!-- RESULTS & ACCURACY SECTION -->
     <section id="results" class="section">
       <div class="container">
         <div class="section-header">
           <div>
             <span class="section-kicker">Empirical Evaluation</span>
-            <h2>Model Results, Accuracy &amp; Robustness</h2>
+            <h2>Model Results, Accuracy &amp; <em>Robustness</em></h2>
           </div>
           <p class="section-desc">
             Evaluated across three complementary benchmarks: Dual-Stream GRU classification,
@@ -322,7 +528,7 @@
 
         <!-- Accuracy & Imbalance Cards -->
         <div class="accuracy-grid">
-          <div class="card spotlight-surface reveal-item">
+          <div class="card glass-plate spotlight-surface reveal-item">
             <h3>Dual-Stream GRU &amp; Imbalanced Survey (223:1)</h3>
             <p class="card-sub">12,040 normal transients vs. 54 rare anomalies (KNe, CaRT, PISN, ILOT, uLens):</p>
             <div class="mini-stat-row">
@@ -347,7 +553,7 @@
             </div>
           </div>
 
-          <div class="card spotlight-surface reveal-item">
+          <div class="card glass-plate spotlight-surface reveal-item">
             <div class="card-head-flex">
               <div>
                 <h3>Observational Stress-Test Results (Stage 5)</h3>
@@ -365,7 +571,7 @@
         </div>
 
         <!-- Algorithm Comparison Card (Objective 2) -->
-        <div class="card full-width-card algo-compare-card spotlight-surface reveal-item">
+        <div class="card glass-plate full-width-card algo-compare-card spotlight-surface reveal-item">
           <div class="card-head-flex">
             <div>
               <h3>Comparison of Anomaly Detection Algorithms (Objective 2)</h3>
@@ -380,7 +586,7 @@
         </div>
 
         <!-- Before vs After Noise-Augmented Training (Objective 3 Mitigation) -->
-        <div class="card full-width-card ablation-card spotlight-surface reveal-item">
+        <div class="card glass-plate full-width-card ablation-card spotlight-surface reveal-item">
           <div class="card-head-flex">
             <div>
               <h3>Before vs. After Noise-Augmented Training (Objective 3 Mitigation)</h3>
@@ -412,7 +618,7 @@
         </div>
 
         <!-- Full 14-Class Real ZTF Benchmark -->
-        <div class="card full-width-card spotlight-surface reveal-item">
+        <div class="card glass-plate full-width-card spotlight-surface reveal-item">
           <div class="card-head-flex">
             <div>
               <h3>Full 14-Class Real ZTF ALeRCE Benchmark (22,978 Test Transients)</h3>
@@ -450,13 +656,15 @@
       </div>
     </section>
 
+    <div class="chapter-divider" aria-hidden="true"><span></span></div>
+
     <!-- PUBLICATION FIGURES GALLERY -->
-    <section id="figures" class="section section-alt">
+    <section id="figures" class="section">
       <div class="container">
         <div class="section-header">
           <div>
             <span class="section-kicker">Visual Evidence</span>
-            <h2>Publication Figures (300 DPI)</h2>
+            <h2>Publication Figures <em>(300 DPI)</em></h2>
           </div>
           <p class="section-desc">
             Click any figure generated by Stage 6 and Stage 7 to inspect it in full detail.
@@ -478,7 +686,7 @@
   <!-- LIGHTBOX MODAL -->
   <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
     <div class="lightbox-backdrop"></div>
-    <div class="lightbox-content spotlight-surface">
+    <div class="lightbox-content glass-plate spotlight-surface">
       <div class="lightbox-header">
         <h3 id="lightbox-title"></h3>
         <button id="lightbox-close" class="btn btn-secondary btn-sm interactive-target" data-cursor="Close" type="button">Close</button>

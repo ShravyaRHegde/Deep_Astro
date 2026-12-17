@@ -14,15 +14,22 @@ import csv
 import json
 import mimetypes
 import os
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from web.live_engine import LiveDeepAstroEngine
+
 WEB_DIR = PROJECT_ROOT / "web"
 RESULTS_DIR = PROJECT_ROOT / "results"
 FIGURES_DIR = PROJECT_ROOT / "figures"
 SUMMARY_PATH = PROJECT_ROOT / "data" / "processed" / "dataset_summary.json"
+LIVE_ENGINE = LiveDeepAstroEngine()
 
 
 def _read_csv_rows(path: Path) -> list[dict]:
@@ -200,6 +207,7 @@ def build_dashboard_payload() -> dict:
         "dataset_summary": dataset_summary,
         "figures": [f for f in figures if (FIGURES_DIR / f["filename"]).exists()],
         "model_accuracy": model_accuracy,
+        "live_ready": LIVE_ENGINE.is_ready,
     }
 
 
@@ -217,13 +225,34 @@ class DeepAstroHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_json(self, status: int, data: dict) -> None:
+        self._send_bytes(status, "application/json; charset=utf-8", json.dumps(data).encode("utf-8"))
+
+    def _read_json_body(self) -> dict:
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length) if length > 0 else b"{}"
+        return json.loads(raw.decode("utf-8"))
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         req_path = unquote(parsed.path)
+        query = parse_qs(parsed.query)
 
         if req_path == "/api/dashboard":
-            payload = json.dumps(build_dashboard_payload()).encode("utf-8")
-            self._send_bytes(200, "application/json; charset=utf-8", payload)
+            self._send_json(200, build_dashboard_payload())
+            return
+
+        if req_path == "/api/live_status":
+            self._send_json(200, {"ready": LIVE_ENGINE.is_ready, "error": LIVE_ENGINE.status_error})
+            return
+
+        if req_path == "/api/triage_batch":
+            try:
+                batch_size = int(query.get("batch_size", ["4"])[0])
+                variant = str(query.get("variant", ["clean"])[0])
+                self._send_json(200, LIVE_ENGINE.generate_triage_batch(batch_size=batch_size, variant=variant))
+            except Exception as exc:
+                self._send_json(503, {"error": str(exc)})
             return
 
         if req_path.startswith("/figures/"):
@@ -247,11 +276,30 @@ class DeepAstroHandler(BaseHTTPRequestHandler):
 
         self._send_bytes(404, "text/plain", b"Not found")
 
+    def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        req_path = unquote(parsed.path)
+
+        try:
+            params = self._read_json_body()
+            if req_path == "/api/simulate":
+                self._send_json(200, LIVE_ENGINE.simulate_what_if(params))
+                return
+            if req_path == "/api/custom_transient":
+                self._send_json(200, LIVE_ENGINE.score_custom_transient(params))
+                return
+            self._send_json(404, {"error": f"Unknown endpoint: {req_path}"})
+        except RuntimeError as exc:
+            self._send_json(503, {"error": str(exc)})
+        except Exception as exc:
+            self._send_json(400, {"error": str(exc)})
+
 
 def main() -> None:
     port = int(os.environ.get("PORT", "8050"))
     server = ThreadingHTTPServer(("127.0.0.1", port), DeepAstroHandler)
-    print(f"DeepAstro presentation server running at http://127.0.0.1:{port}")
+    LIVE_ENGINE.start_background_warmup()
+    print(f"DeepAstro presentation server running at http://127.0.0.1:{port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -2,6 +2,10 @@ let DASHBOARD = null;
 let SELECTED_EVENT_ID = null;
 let CURRENT_DAY = 70;
 let PLAY_TIMER = null;
+let LIVE_SIM_EVENT = null;
+let CUSTOM_CSV_ROWS = null;
+let TRIAGE_TIMER = null;
+let TRIAGE_ALERTS = [];
 let ACTIVE_STRESS_TYPE = "cadence_dropout";
 let ACTIVE_BENCH_CAT = "All";
 let ACTIVE_ABLATION_CLS = "SLSN";
@@ -178,97 +182,101 @@ function initPointerEffects() {
 }
 
 /* --------------------------------------------------------------------------
-   0C. Procedural Spiral Galaxy Hero Canvas (Inspired by Deep-Space Imaging)
+   0C. Full-Viewport Living Cosmos Canvas (Nebula + Spiral Galaxy + Parallax)
    -------------------------------------------------------------------------- */
-function initGalaxyCanvas() {
-  const canvas = document.getElementById("galaxy-canvas");
+function initCosmosCanvas() {
+  const canvas = document.getElementById("cosmos-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  // Deterministic PRNG so the galaxy looks curated and consistent
   let seed = 4219;
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) % 4294967296;
     return seed / 4294967296;
   };
 
-  // Pre-render the rich spiral galaxy onto an offscreen canvas for crisp 60fps parallax
+  // Pre-render the grand spiral galaxy onto an offscreen canvas
   const galaxyBuffer = document.createElement("canvas");
-  const gSize = 1100;
+  const gSize = 1150;
   galaxyBuffer.width = gSize;
   galaxyBuffer.height = gSize;
   const gctx = galaxyBuffer.getContext("2d");
   const half = gSize / 2;
 
-  // Galactic core warm dust glow
-  const coreGlow = gctx.createRadialGradient(half, half, 4, half, half, half * 0.85);
-  coreGlow.addColorStop(0.0, "rgba(255, 241, 224, 0.92)");
-  coreGlow.addColorStop(0.08, "rgba(224, 174, 134, 0.56)");
-  coreGlow.addColorStop(0.22, "rgba(156, 46, 62, 0.28)");
-  coreGlow.addColorStop(0.48, "rgba(86, 18, 30, 0.14)");
-  coreGlow.addColorStop(1.0, "rgba(6, 3, 4, 0)");
+  const coreGlow = gctx.createRadialGradient(half, half, 4, half, half, half * 0.88);
+  coreGlow.addColorStop(0.0, "rgba(255, 240, 224, 0.94)");
+  coreGlow.addColorStop(0.08, "rgba(226, 174, 132, 0.62)");
+  coreGlow.addColorStop(0.24, "rgba(176, 44, 62, 0.36)");
+  coreGlow.addColorStop(0.50, "rgba(104, 18, 32, 0.18)");
+  coreGlow.addColorStop(1.0, "rgba(6, 2, 3, 0)");
   gctx.fillStyle = coreGlow;
   gctx.fillRect(0, 0, gSize, gSize);
 
-  // Spiral arm clouds + H-alpha crimson star-forming knots + silver-blue rim stars
-  const numArmParticles = 5200;
+  const numArmParticles = 5600;
   const arms = 2;
   for (let i = 0; i < numArmParticles; i++) {
     const t = Math.pow(rand(), 0.72);
-    const radius = 14 + t * (half * 0.88);
+    const radius = 14 + t * (half * 0.90);
     const armIndex = i % arms;
     const armBaseAngle = (armIndex * Math.PI * 2) / arms;
     const windAngle = 3.15 * Math.log(1 + radius * 0.032);
     const spread = (rand() - 0.5) * (0.42 + t * 0.78) + (rand() - 0.5) * 0.28;
     const angle = armBaseAngle + windAngle + spread;
 
-    // Slight elliptical tilt for natural perspective
     const x = half + Math.cos(angle) * radius;
     const y = half + Math.sin(angle) * radius * 0.76;
 
     const roll = rand();
-    if (roll < 0.23 && radius > 42) {
-      // Crimson H-alpha star-forming nebula knot (like Image 1)
-      const nr = 3 + rand() * 14;
+    if (roll < 0.26 && radius > 38) {
+      const nr = 4 + rand() * 16;
       const neb = gctx.createRadialGradient(x, y, 0, x, y, nr);
-      neb.addColorStop(0, `rgba(186, 44, 62, ${0.22 + rand() * 0.22})`);
-      neb.addColorStop(0.55, `rgba(122, 22, 36, ${0.09 + rand() * 0.08})`);
-      neb.addColorStop(1, "rgba(122, 22, 36, 0)");
+      neb.addColorStop(0, `rgba(198, 46, 68, ${0.26 + rand() * 0.24})`);
+      neb.addColorStop(0.55, `rgba(132, 22, 38, ${0.12 + rand() * 0.09})`);
+      neb.addColorStop(1, "rgba(132, 22, 38, 0)");
       gctx.fillStyle = neb;
       gctx.beginPath();
       gctx.arc(x, y, nr, 0, Math.PI * 2);
       gctx.fill();
-    } else if (roll < 0.52) {
-      // Warm dusty core / spiral starlight
-      const alpha = (1 - t * 0.6) * (0.18 + rand() * 0.55);
-      const sz = 0.6 + rand() * 1.5;
-      gctx.fillStyle = radius < 130
-        ? `rgba(246, 222, 198, ${alpha})`
-        : `rgba(220, 206, 212, ${alpha * 0.85})`;
+    } else if (roll < 0.55) {
+      const alpha = (1 - t * 0.58) * (0.22 + rand() * 0.55);
+      const sz = 0.65 + rand() * 1.6;
+      gctx.fillStyle = radius < 140
+        ? `rgba(248, 224, 198, ${alpha})`
+        : `rgba(226, 210, 216, ${alpha * 0.88})`;
       gctx.beginPath();
       gctx.arc(x, y, sz, 0, Math.PI * 2);
       gctx.fill();
     } else {
-      // Faint cool slate-white outer spiral starlight
-      const alpha = (1 - t * 0.45) * (0.12 + rand() * 0.4);
-      const sz = 0.5 + rand() * 1.25;
-      gctx.fillStyle = `rgba(186, 202, 226, ${alpha})`;
+      const alpha = (1 - t * 0.42) * (0.14 + rand() * 0.42);
+      const sz = 0.55 + rand() * 1.3;
+      gctx.fillStyle = `rgba(192, 208, 232, ${alpha})`;
       gctx.beginPath();
       gctx.arc(x, y, sz, 0, Math.PI * 2);
       gctx.fill();
     }
   }
 
-  // Deep field stars across hero canvas
-  const fieldStars = Array.from({ length: 130 }, () => ({
+  // Deep field stars across 3 parallax layers
+  const fieldStars = Array.from({ length: 240 }, () => ({
     x: rand(),
     y: rand(),
-    r: 0.5 + rand() * 1.35,
-    a: 0.2 + rand() * 0.65,
-    twinkleSpeed: 0.8 + rand() * 2.0,
+    r: 0.5 + rand() * 1.6,
+    a: 0.22 + rand() * 0.68,
+    depth: 0.15 + rand() * 0.85,
+    twinkleSpeed: 0.8 + rand() * 2.1,
     phase: rand() * Math.PI * 2,
-    tint: rand() < 0.22 ? "226, 152, 160" : "244, 236, 232",
+    tint: rand() < 0.28 ? "234, 146, 158" : rand() < 0.5 ? "238, 204, 174" : "247, 239, 236",
+  }));
+
+  // Floating crimson-gold nebula wisps visible behind glass cards throughout scroll
+  const nebulaOrbs = Array.from({ length: 7 }, (_, i) => ({
+    x: 0.15 + rand() * 0.72,
+    y: (i / 6) * 0.9 + rand() * 0.1,
+    rx: 260 + rand() * 220,
+    depth: 0.22 + rand() * 0.25,
+    hue: i % 2 === 0 ? "172, 34, 54" : "126, 22, 38",
+    alpha: 0.18 + rand() * 0.12,
   }));
 
   let width = 0;
@@ -276,10 +284,9 @@ function initGalaxyCanvas() {
   let dpr = 1;
 
   function resize() {
-    const rect = canvas.parentElement.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = Math.max(300, rect.width);
-    height = Math.max(260, rect.height);
+    width = Math.max(320, window.innerWidth);
+    height = Math.max(320, window.innerHeight);
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
   }
@@ -287,38 +294,57 @@ function initGalaxyCanvas() {
   resize();
   window.addEventListener("resize", resize);
 
-  let rot = -0.25;
+  let rot = -0.22;
   let px = 0;
   let py = 0;
 
   function render(now) {
     const t = now * 0.001;
+    const scrollY = window.scrollY || 0;
     rot += 0.00028;
-    px += (POINTER_STATE.normX * 16 - px) * 0.05;
-    py += (POINTER_STATE.normY * 10 - py) * 0.05;
+    px += (POINTER_STATE.normX * 22 - px) * 0.05;
+    py += (POINTER_STATE.normY * 14 - py) * 0.05;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    // Subtle field stars
-    for (const s of fieldStars) {
-      const alpha = s.a * (0.72 + 0.28 * Math.sin(t * s.twinkleSpeed + s.phase));
-      ctx.fillStyle = `rgba(${s.tint}, ${alpha.toFixed(3)})`;
+    // Volumetric crimson nebula orbs that drift with scroll so glass cards visibly refract color
+    for (const orb of nebulaOrbs) {
+      const oy = ((orb.y * height * 2.2 - scrollY * orb.depth) % (height * 1.6) + height * 1.6) % (height * 1.6) - height * 0.3;
+      const ox = orb.x * width + px * orb.depth * 1.2;
+      const g = ctx.createRadialGradient(ox, oy, 10, ox, oy, orb.rx);
+      g.addColorStop(0, `rgba(${orb.hue}, ${orb.alpha})`);
+      g.addColorStop(0.55, `rgba(${orb.hue}, ${(orb.alpha * 0.42).toFixed(3)})`);
+      g.addColorStop(1, "rgba(6, 2, 3, 0)");
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(s.x * width + px * 0.35, s.y * height + py * 0.35, s.r, 0, Math.PI * 2);
+      ctx.arc(ox, oy, orb.rx, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Draw spiral galaxy anchored to right-center for dramatic editorial balance
-    ctx.save();
-    const gx = width * 0.72 + px;
-    const gy = height * 0.5 + py;
-    const drawScale = Math.max(width, height) * 0.92;
-    ctx.translate(gx, gy);
-    ctx.rotate(rot);
-    ctx.globalAlpha = 0.88;
-    ctx.drawImage(galaxyBuffer, -drawScale * 0.5, -drawScale * 0.5, drawScale, drawScale);
-    ctx.restore();
+    // Parallax starfield
+    for (const s of fieldStars) {
+      const sy = ((s.y * height - scrollY * s.depth * 0.25) % height + height) % height;
+      const sx = ((s.x * width + px * s.depth * 0.5) % width + width) % width;
+      const alpha = s.a * (0.70 + 0.30 * Math.sin(t * s.twinkleSpeed + s.phase));
+      ctx.fillStyle = `rgba(${s.tint}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy + py * s.depth * 0.3, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Spiral galaxy behind hero stage (smoothly rises out as user scrolls down)
+    const galaxyY = height * 0.40 - scrollY * 0.36 + py;
+    if (galaxyY > -height * 0.9) {
+      ctx.save();
+      const gx = width * 0.71 + px;
+      const drawScale = Math.max(width, height) * 0.86;
+      ctx.translate(gx, galaxyY);
+      ctx.rotate(rot);
+      ctx.globalAlpha = 0.92;
+      ctx.drawImage(galaxyBuffer, -drawScale * 0.5, -drawScale * 0.5, drawScale, drawScale);
+      ctx.restore();
+    }
 
     requestAnimationFrame(render);
   }
@@ -431,13 +457,24 @@ function renderObjectSelector() {
 
   select.addEventListener("change", (e) => {
     SELECTED_EVENT_ID = e.target.value;
+    LIVE_SIM_EVENT = null;
     stopPlayback();
     renderStreamingCharts();
+    if (document.getElementById("live-engine-pill")?.classList.contains("ready")) {
+      runLiveSimulation();
+    }
   });
 }
 
+function getActiveStreamEvent() {
+  if (LIVE_SIM_EVENT && LIVE_SIM_EVENT.event_id === SELECTED_EVENT_ID) {
+    return LIVE_SIM_EVENT;
+  }
+  return DASHBOARD.stream_events.find((x) => x.event_id === SELECTED_EVENT_ID);
+}
+
 function renderStreamingCharts() {
-  const ev = DASHBOARD.stream_events.find((x) => x.event_id === SELECTED_EVENT_ID);
+  const ev = getActiveStreamEvent();
   if (!ev) return;
 
   document.getElementById("current-day-label").textContent = formatDay(CURRENT_DAY);
@@ -446,6 +483,7 @@ function renderStreamingCharts() {
   renderLightCurveSVG(ev);
   renderScoreCurveSVG(ev);
   renderStatusStrip(ev);
+  renderPerClassBreakdownSVG(ev);
 }
 
 function renderLightCurveSVG(ev) {
@@ -559,7 +597,7 @@ function renderScoreCurveSVG(ev) {
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
 
-  const thresholdZ = DASHBOARD.model_accuracy.streaming_threshold_z;
+  const thresholdZ = ev.threshold_z ?? DASHBOARD.model_accuracy.streaming_threshold_z;
   const visiblePts = ev.points.filter((p) => p.day <= CURRENT_DAY);
   const allZ = ev.points.map((p) => p.adaptive_z);
   const minZ = Math.min(-1.2, ...allZ) - 0.3;
@@ -702,6 +740,365 @@ function setupStreamControls() {
     CURRENT_DAY = 70;
     renderStreamingCharts();
   });
+}
+
+/* --------------------------------------------------------------------------
+   1B. Live What-If Sandbox, Per-Class Breakdown, Custom Scorer & Triage Feed
+-------------------------------------------------------------------------- */
+function renderPerClassBreakdownSVG(ev) {
+  const wrap = document.getElementById("per-class-svg-wrap");
+  const dayTag = document.getElementById("per-class-day-tag");
+  const summary = document.getElementById("per-class-summary");
+  if (!wrap) return;
+
+  const pt = ev.points.find((p) => p.day === CURRENT_DAY) || ev.points[ev.points.length - 1];
+  if (dayTag) dayTag.textContent = `(${formatDay(CURRENT_DAY)})`;
+
+  if (!pt || !pt.per_class_z) {
+    wrap.innerHTML = `<p class="muted-small" style="margin:6px 0;">Waiting for live GRU + MCIF engine to populate per-class distances...</p>`;
+    return;
+  }
+
+  const entries = Object.entries(pt.per_class_z).sort((a, b) => a[1] - b[1]);
+  const thresholdZ = ev.threshold_z ?? DASHBOARD.model_accuracy.streaming_threshold_z;
+  if (summary) {
+    summary.textContent = `Closest cluster: ${pt.closest_class} (z = ${entries[0][1] >= 0 ? "+" : ""}${entries[0][1].toFixed(2)}) • Threshold = +${thresholdZ.toFixed(2)}`;
+  }
+
+  wrap.innerHTML = "";
+  const W = 820;
+  const rowH = 26;
+  const pad = { l: 90, r: 70, t: 18, b: 24 };
+  const H = pad.t + pad.b + entries.length * rowH;
+  const plotW = W - pad.l - pad.r;
+  const minVal = Math.min(-2.0, ...entries.map(([, v]) => v)) - 0.3;
+  const maxVal = Math.max(thresholdZ + 1.0, ...entries.map(([, v]) => v)) + 0.3;
+  const xScale = (v) => pad.l + ((v - minVal) / (maxVal - minVal)) * plotW;
+
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const xZero = xScale(0);
+  const xThresh = xScale(thresholdZ);
+
+  svg.appendChild(svgEl("line", { x1: xZero, y1: pad.t, x2: xZero, y2: H - pad.b, stroke: "rgba(244,236,232,0.25)", "stroke-width": 1 }));
+  svg.appendChild(svgEl("line", { x1: xThresh, y1: pad.t, x2: xThresh, y2: H - pad.b, stroke: "#c94b5b", "stroke-dasharray": "4,3", "stroke-width": 1.4 }));
+  svg.appendChild(svgEl("text", { x: xThresh + 4, y: pad.t + 10, "font-size": 9.5, fill: "#edb9bf", "font-weight": 700 }, `Threshold (+${thresholdZ.toFixed(2)})`));
+
+  entries.forEach(([cname, zVal], i) => {
+    const y = pad.t + i * rowH;
+    const isClosest = i === 0;
+    const isOver = zVal > thresholdZ;
+    const barColor = isOver ? "#c94b5b" : isClosest ? "#6ea88c" : "#8b636b";
+    const xStart = Math.min(xZero, xScale(zVal));
+    const barW = Math.max(3, Math.abs(xScale(zVal) - xZero));
+
+    svg.appendChild(svgEl("text", { x: pad.l - 10, y: y + 16, "text-anchor": "end", "font-size": 10.5, fill: isClosest ? "#ffffff" : "#d5c4c0", "font-weight": isClosest ? 700 : 500 }, cname));
+    const rect = svgEl("rect", { x: xStart, y: y + 6, width: barW, height: 12, rx: 4, fill: barColor });
+    bindTooltip(rect, () => `${cname} Cluster Distance`, () => [
+      ["Standardized z", `${zVal >= 0 ? "+" : ""}${zVal.toFixed(3)}`],
+      ["Status", isOver ? "Outside Class Boundary" : "Inside Class Boundary"],
+    ]);
+    svg.appendChild(rect);
+    svg.appendChild(svgEl("text", { x: xScale(zVal) + (zVal >= 0 ? 6 : -6), y: y + 15.5, "text-anchor": zVal >= 0 ? "start" : "end", "font-size": 9.8, fill: "#f7efec", "font-weight": 700 }, `${zVal >= 0 ? "+" : ""}${zVal.toFixed(2)}`));
+  });
+
+  wrap.appendChild(svg);
+}
+
+async function runLiveSimulation() {
+  const pill = document.getElementById("live-engine-pill");
+  const btn = document.getElementById("run-sim-btn");
+  if (!SELECTED_EVENT_ID) return;
+
+  const payload = {
+    event_id: SELECTED_EVENT_ID,
+    cadence_dropout: Number(document.getElementById("sim-dropout").value) / 100.0,
+    noise_multiplier: Number(document.getElementById("sim-noise").value),
+    redshift_mode: document.getElementById("sim-redshift").value,
+    model_variant: document.getElementById("sim-model").value,
+    threshold_percentile: Number(document.getElementById("sim-thresh").value),
+  };
+
+  if (btn) btn.disabled = true;
+  if (pill) pill.textContent = "Running GRU + MCIF...";
+
+  try {
+    const res = await fetch("/api/simulate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Simulation failed");
+    LIVE_SIM_EVENT = data;
+    renderStreamingCharts();
+    if (pill) {
+      pill.textContent = `Live ML Ready (${data.model_variant})`;
+      pill.classList.remove("warming");
+      pill.classList.add("ready");
+    }
+  } catch (err) {
+    if (pill) pill.textContent = err.message;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function setupWhatIfSandbox() {
+  const dropEl = document.getElementById("sim-dropout");
+  const noiseEl = document.getElementById("sim-noise");
+  const threshEl = document.getElementById("sim-thresh");
+
+  dropEl.addEventListener("input", () => {
+    document.getElementById("sim-dropout-val").textContent = `${dropEl.value}%`;
+  });
+  noiseEl.addEventListener("input", () => {
+    document.getElementById("sim-noise-val").textContent = `${Number(noiseEl.value).toFixed(2)}×`;
+  });
+  threshEl.addEventListener("input", () => {
+    document.getElementById("sim-thresh-val").textContent = `${threshEl.value}%`;
+  });
+
+  document.getElementById("run-sim-btn").addEventListener("click", runLiveSimulation);
+  document.getElementById("sim-redshift").addEventListener("change", runLiveSimulation);
+  document.getElementById("sim-model").addEventListener("change", runLiveSimulation);
+  document.getElementById("reset-sim-btn").addEventListener("click", () => {
+    dropEl.value = 0;
+    noiseEl.value = 1.0;
+    threshEl.value = 95;
+    document.getElementById("sim-dropout-val").textContent = "0%";
+    document.getElementById("sim-noise-val").textContent = "1.0×";
+    document.getElementById("sim-thresh-val").textContent = "95%";
+    document.getElementById("sim-redshift").value = "exact";
+    document.getElementById("sim-model").value = "clean";
+    runLiveSimulation();
+  });
+}
+
+function setupCustomTransientPanel() {
+  const bindSlider = (id, fmt) => {
+    const el = document.getElementById(id);
+    const lbl = document.getElementById(`${id}-val`);
+    el.addEventListener("input", () => {
+      lbl.textContent = fmt(Number(el.value));
+    });
+  };
+
+  bindSlider("custom-peak-flux", (v) => v.toFixed(1));
+  bindSlider("custom-peak-day", (v) => `${v >= 0 ? "+" : ""}${v.toFixed(0)}d`);
+  bindSlider("custom-rise", (v) => `${v.toFixed(1)}d`);
+  bindSlider("custom-fade", (v) => `${v.toFixed(1)}d`);
+  bindSlider("custom-z", (v) => v.toFixed(2));
+
+  const csvInput = document.getElementById("custom-csv-input");
+  csvInput.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const rows = [];
+    for (const line of lines) {
+      const parts = line.split(",").map((p) => p.trim());
+      if (parts.length < 2 || isNaN(Number(parts[0])) || isNaN(Number(parts[1]))) continue;
+      rows.push({
+        day: Number(parts[0]),
+        flux: Number(parts[1]),
+        err: parts[2] && !isNaN(Number(parts[2])) ? Number(parts[2]) : 0.06,
+        band: parts[3] || "g",
+      });
+    }
+    CUSTOM_CSV_ROWS = rows.length ? rows : null;
+    document.getElementById("custom-result-box").innerHTML = CUSTOM_CSV_ROWS
+      ? `Loaded <strong>${CUSTOM_CSV_ROWS.length} CSV points</strong> from <code>${file.name}</code>. Click <strong>Score with Live GRU</strong>.`
+      : `<span class="lift-neg">No valid numeric rows found in CSV (expected: day,flux,err,band).</span>`;
+  });
+
+  document.getElementById("clear-csv-btn").addEventListener("click", () => {
+    CUSTOM_CSV_ROWS = null;
+    csvInput.value = "";
+    document.getElementById("custom-result-box").innerHTML = `<span class="muted-small">Using parametric sliders. Click <strong>Score with Live GRU</strong>.</span>`;
+  });
+
+  document.getElementById("score-custom-btn").addEventListener("click", async () => {
+    const btn = document.getElementById("score-custom-btn");
+    const box = document.getElementById("custom-result-box");
+    btn.disabled = true;
+    box.innerHTML = `<span class="muted-small">Running live GRU + MCIF inference...</span>`;
+
+    const payload = {
+      peak_flux: Number(document.getElementById("custom-peak-flux").value),
+      peak_day: Number(document.getElementById("custom-peak-day").value),
+      rise_width: Number(document.getElementById("custom-rise").value),
+      fade_width: Number(document.getElementById("custom-fade").value),
+      redshift: Number(document.getElementById("custom-z").value),
+      model_variant: document.getElementById("sim-model").value,
+      threshold_percentile: Number(document.getElementById("sim-thresh").value),
+      csv_rows: CUSTOM_CSV_ROWS,
+    };
+
+    try {
+      const res = await fetch("/api/custom_transient", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Scoring failed");
+
+      const badge = data.final_flagged
+        ? `<span class="badge-flag badge-anomaly">FLAGGED ANOMALY</span>`
+        : `<span class="badge-flag badge-normal">Normal In-Distribution</span>`;
+      const topPred = data.top_predictions
+        .map((p) => `${p.class_name} (${(p.probability * 100).toFixed(0)}%)`)
+        .join(" • ");
+
+      box.innerHTML = `
+        <div class="custom-result-grid">
+          <div><div class="status-item-label">Decision</div><div class="status-item-val">${badge}</div></div>
+          <div><div class="status-item-label">Adaptive z / Closest</div><div class="status-item-val">${data.final_adaptive_z >= 0 ? "+" : ""}${data.final_adaptive_z.toFixed(2)} (${data.closest_class})</div></div>
+          <div><div class="status-item-label">1st Flag Day</div><div class="status-item-val">${data.first_flag_day !== null ? `Day +${data.first_flag_day}` : "Never"}</div></div>
+        </div>
+        <div class="muted-small" style="margin-top:8px;">GRU Softmax Top-3: <strong>${topPred}</strong></div>
+      `;
+
+      renderCustomMiniLightCurveSVG(data);
+    } catch (err) {
+      box.innerHTML = `<span class="lift-neg">${err.message}</span>`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+function renderCustomMiniLightCurveSVG(data) {
+  const wrap = document.getElementById("custom-lc-svg-wrap");
+  wrap.innerHTML = "";
+  const obs = data.observations || [];
+  if (!obs.length) return;
+
+  const W = 520;
+  const H = 170;
+  const pad = { l: 44, r: 16, t: 16, b: 28 };
+  const plotW = W - pad.l - pad.r;
+  const plotH = H - pad.t - pad.b;
+  const minF = Math.min(0, ...obs.map((o) => o.flux)) - 0.1;
+  const maxF = Math.max(1.0, ...obs.map((o) => o.flux)) * 1.12;
+  const xScale = (d) => pad.l + ((d + 30) / 100) * plotW;
+  const yScale = (f) => pad.t + plotH - ((f - minF) / (maxF - minF)) * plotH;
+
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  for (const d of [-30, 0, 30, 70]) {
+    const x = xScale(d);
+    svg.appendChild(svgEl("line", { x1: x, y1: pad.t, x2: x, y2: pad.t + plotH, stroke: "rgba(226,172,178,0.10)", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x, y: H - 8, "text-anchor": "middle", "font-size": 9.5, fill: "#9e8884" }, d >= 0 ? `+${d}d` : `${d}d`));
+  }
+
+  if (obs.length > 1) {
+    const pathD = obs.map((o, i) => `${i === 0 ? "M" : "L"}${xScale(o.day).toFixed(1)},${yScale(o.flux).toFixed(1)}`).join(" ");
+    svg.appendChild(svgEl("path", { d: pathD, fill: "none", stroke: "#cfa06c", "stroke-width": 2.1 }));
+  }
+  obs.forEach((o) => {
+    svg.appendChild(svgEl("circle", { cx: xScale(o.day), cy: yScale(o.flux), r: 3.1, fill: "#c94b5b", stroke: "#f7efec", "stroke-width": 0.9 }));
+  });
+  wrap.appendChild(svg);
+}
+
+function renderTriageQueue() {
+  const tbody = document.getElementById("triage-table-body");
+  const sorted = [...TRIAGE_ALERTS].sort((a, b) => b.adaptive_z - a.adaptive_z);
+
+  const total = sorted.length;
+  const flagged = sorted.filter((a) => a.is_flagged).length;
+  const trueAnoms = sorted.filter((a) => a.is_anomaly);
+  const recalledAnoms = trueAnoms.filter((a) => a.is_flagged).length;
+
+  document.getElementById("triage-total").textContent = String(total);
+  document.getElementById("triage-flagged").textContent = String(flagged);
+  document.getElementById("triage-true-recall").textContent = trueAnoms.length
+    ? `${Math.round((recalledAnoms / trueAnoms.length) * 100)}% (${recalledAnoms}/${trueAnoms.length})`
+    : "--";
+
+  if (!sorted.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="muted-small">Press <strong>Start Live Stream</strong> to ingest and score alerts in real time.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = sorted
+    .slice(0, 25)
+    .map(
+      (a, idx) => `
+      <tr class="${a.is_flagged ? "triage-row-flagged" : ""}">
+        <td><strong>#${idx + 1}</strong></td>
+        <td><code>${a.alert_id}</code></td>
+        <td>+${a.phase_day}d (${a.n_obs} obs)</td>
+        <td>${a.closest_cluster}</td>
+        <td><strong>${a.adaptive_z >= 0 ? "+" : ""}${a.adaptive_z.toFixed(2)}</strong></td>
+        <td>${a.is_flagged ? `<span class="badge-flag badge-anomaly">FOLLOW-UP</span>` : `<span class="badge-flag badge-normal">Normal</span>`}</td>
+        <td>${a.true_class}</td>
+      </tr>
+    `
+    )
+    .join("");
+}
+
+async function fetchTriageTick() {
+  const variant = document.getElementById("triage-variant-select").value;
+  try {
+    const res = await fetch(`/api/triage_batch?batch_size=3&variant=${encodeURIComponent(variant)}`);
+    const data = await res.json();
+    if (!res.ok) return;
+    TRIAGE_ALERTS.push(...data.alerts);
+    renderTriageQueue();
+  } catch (_) {
+    // Ignore transient polling errors
+  }
+}
+
+function setupTriageFeed() {
+  const startBtn = document.getElementById("triage-start-btn");
+  const clearBtn = document.getElementById("triage-clear-btn");
+
+  startBtn.addEventListener("click", () => {
+    if (TRIAGE_TIMER) {
+      clearInterval(TRIAGE_TIMER);
+      TRIAGE_TIMER = null;
+      startBtn.textContent = "Start Live Stream";
+      return;
+    }
+    startBtn.textContent = "Pause Stream";
+    fetchTriageTick();
+    TRIAGE_TIMER = setInterval(fetchTriageTick, 1500);
+  });
+
+  clearBtn.addEventListener("click", () => {
+    if (TRIAGE_TIMER) {
+      clearInterval(TRIAGE_TIMER);
+      TRIAGE_TIMER = null;
+      startBtn.textContent = "Start Live Stream";
+    }
+    TRIAGE_ALERTS = [];
+    renderTriageQueue();
+  });
+}
+
+async function pollLiveEngineStatus() {
+  const pill = document.getElementById("live-engine-pill");
+  const check = async () => {
+    try {
+      const res = await fetch("/api/live_status");
+      const st = await res.json();
+      if (st.ready) {
+        if (pill) {
+          pill.textContent = "Live ML Ready";
+          pill.classList.remove("warming");
+          pill.classList.add("ready");
+        }
+        runLiveSimulation();
+        return;
+      }
+    } catch (_) {}
+    setTimeout(check, 2000);
+  };
+  check();
 }
 
 /* --------------------------------------------------------------------------
@@ -1095,7 +1492,7 @@ function renderFigures() {
   grid.innerHTML = DASHBOARD.figures
     .map(
       (fig, idx) => `
-      <article class="figure-card spotlight-surface interactive-target" data-idx="${idx}" data-cursor="Zoom" tabindex="0">
+      <article class="figure-card glass-plate spotlight-surface interactive-target" data-idx="${idx}" data-cursor="Zoom" tabindex="0">
         <div class="figure-thumb-wrap">
           <div class="figure-thumb-frame">
             <img src="/figures/${fig.filename}" alt="${fig.title}" loading="lazy" />
@@ -1176,7 +1573,7 @@ function setupTabs() {
 
 async function init() {
   initPointerEffects();
-  initGalaxyCanvas();
+  initCosmosCanvas();
   initScrollAndStepUX();
 
   const res = await fetch("/api/dashboard");
@@ -1184,6 +1581,9 @@ async function init() {
 
   renderObjectSelector();
   setupStreamControls();
+  setupWhatIfSandbox();
+  setupCustomTransientPanel();
+  setupTriageFeed();
   renderStreamingCharts();
   renderImbalancedTable();
   setupTabs();
@@ -1192,6 +1592,7 @@ async function init() {
   renderNoiseAblation();
   renderBenchmarkSection();
   renderFigures();
+  pollLiveEngineStatus();
 }
 
 init();
