@@ -1,21 +1,21 @@
-# Deep_Astro: Comprehensive System Architecture Guide
+# Deep_Astro System Architecture
 
-> **Audience**: Students, researchers, external developers, and evaluators seeking an end-to-end understanding of the Deep_Astro system architecture, dataflow, and algorithmic components.
+This guide walks through the six layers of the Deep_Astro pipeline, from raw telescope alerts to ranked follow-up candidates.
 
 ---
 
-## 1. High-Level Concept: The Anomaly Detection Dilemma
+## 1. Why Standard Classifiers Miss Rare Events
 
-### 1.1 The Plain-English Analogy
-Imagine an automated airport scanner designed to recognize 12 standard items (suitcases, laptops, shoes, water bottles). When a passenger brings a completely unknown, suspicious metallic device, a standard machine learning classifier is forced to label it as one of the 12 items (e.g., "92% sure it is a laptop"). 
+### 1.1 A Simple Analogy
+Picture an airport baggage scanner trained to recognize 12 everyday items (suitcases, laptops, shoes, water bottles). If someone puts an unusual metallic object inside a bag, a closed-set classifier still picks whichever of the 12 labels looks closest (for instance, "92% sure it is a laptop").
 
-In time-domain astronomy, telescope alert systems face the identical problem:
-* Sky surveys (ZTF, Rubin Observatory/LSST) detect millions of explosive events.
-* Standard models force every detection into known classes (e.g., standard Type Ia Supernovae).
-* The rarest, most transformative scientific discoveries (kilonovae from neutron star collisions, pair-instability super-explosions, exotic calcium transients) are misclassified as routine events and lost forever.
+Time-domain sky surveys face the same issue:
+* Surveys like ZTF and Rubin LSST flag millions of variable stars and explosions.
+* Closed-world classifiers force every new object into a known label such as Type Ia Supernova.
+* Rare objects like Kilonovae from neutron star mergers or Pair-Instability Supernovae end up buried under standard labels.
 
-### 1.2 The Deep_Astro Solution
-Deep_Astro repurposes the **penultimate internal layer of a deep neural network** as an astronomical feature space, and combines it with **Multi-Class Anomaly Detectors** and **Dynamic Thresholding** to flag events that deviate from all known cosmic behaviors.
+### 1.2 How Deep_Astro Handles This
+Deep_Astro takes the **second-to-last dense layer of a trained recurrent classifier** as a 100-number feature embedding, then runs **per-class anomaly detectors** and **cluster-scaled thresholds** so events that do not fit any known class rise to the top of the queue.
 
 ---
 

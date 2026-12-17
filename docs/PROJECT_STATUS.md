@@ -6,9 +6,9 @@
 
 ---
 
-## 1. Executive Summary of Work Completed Till Now
+## 1. Summary of Work Completed
 
-This document provides a complete audit of all engineering and research tasks completed through **Stage 7** of the Deep_Astro project.
+This log tracks the datasets, models, experiments, and UI components built up through Stage 7 on Deep_Astro.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐

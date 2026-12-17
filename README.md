@@ -28,13 +28,13 @@
 
 ---
 
-## 1. Executive Summary
+## 1. Overview
 
-Modern wide-field astronomical sky surveys—such as the **Zwicky Transient Facility (ZTF)** and the upcoming **Vera C. Rubin Observatory's Legacy Survey of Space and Time (LSST)**—generate astronomical alert streams at unprecedented scales. Rubin LSST alone is projected to issue **10 million transient alerts every single night**. 
+Wide-field sky surveys like the **Zwicky Transient Facility (ZTF)** and the **Vera C. Rubin Observatory's LSST** produce far more transient alerts each night than astronomers can inspect manually (Rubin LSST is expected to issue roughly **10 million alerts per night**).
 
-Human visual inspection of every candidate is physically impossible. Furthermore, standard supervised machine learning classifiers suffer from a fundamental flaw: **the closed-world assumption**. They are trained to categorize events into known, predefined classes (e.g., standard Type Ia Supernovae). When confronted with rare physical mechanisms, unmodelled explosions, or novel cosmic phenomena, conventional models misclassify them into the nearest known category, silently discarding high-value scientific discoveries.
+Most automated survey pipelines rely on supervised classifiers trained on known categories such as Type Ia supernovae. Because those models assume a closed set of classes, genuinely rare or unexpected explosions get forced into the nearest standard label and can be missed before anyone schedules spectroscopic follow-up.
 
-**Deep_Astro** is an automated, real-time machine learning pipeline that monitors multi-passband transient light curves, projects them into a well-clustered latent representation, and identifies genuine astrophysical anomalies before peak luminosity to trigger rapid spectroscopic follow-up.
+**Deep_Astro** flips that framing around. It feeds multi-band light curves through a recurrent encoder to get a compact 100-dimensional embedding, then scores each new event against per-class normality boundaries so unusual transients stand out early, ideally before peak brightness.
 
 ---
 
@@ -69,19 +69,18 @@ Deep_Astro extends the base paper along three critical engineering and research 
 └──────────────────────────┴─────────────────────────────┴───────────────────────────────┘
 ```
 
-### Objective 1: Improve Rare-Class Detection via Dynamic & Adaptive Thresholding
-* **The Problem**: In Gupta et al., a single global threshold $\tau$ is applied across all candidates. Subtle anomalies (such as **Calcium-Rich Transients / CaRTs**) produce anomaly scores around $-0.05$, closely overlapping normal core-collapse SNe ($-0.07$), whereas energetic anomalies like Kilonovae reach $+0.08$. A uniform threshold either fails to discover CaRTs or inundates follow-up astronomers with false positives.
-* **Our Innovation**: We introduce **Cluster-Standardized Anomaly Scoring** and **Empirical Quantile Normalization**:
-  $$\tau(c) = \mu_c + k \cdot \sigma_c \quad \text{or} \quad S_c(z_s) = \hat{F}_c(-I_c(z_s))$$
-  This normalizes varying cluster densities across the latent manifold, enabling rare, low-amplitude anomalies to be surfaced without elevating common false positives.
+### Objective 1: Catching Subtle Rare Classes with Adaptive Thresholds
+In Gupta et al., a single fixed cutoff $\tau$ is applied to all events. That works well for bright, obvious outliers like Kilonovae (scores around $+0.08$), but subtle transients such as **Calcium-Rich Transients (CaRTs)** sit around $-0.05$, very close to normal core-collapse supernovae ($-0.07$). Lowering a global cutoff enough to catch CaRTs floods the queue with false positives.
 
-### Objective 2: Algorithmic Benchmarking (MCIF vs Global IF vs LOF vs Multi-Class LOF)
-* **The Problem**: Isolation Forests partition data using axis-aligned orthogonal cuts. In latent spaces with non-spherical clusters of varying densities, IF can exhibit bias.
-* **Our Innovation**: We introduce **Multi-Class Local Outlier Factor (MCLOF)** and benchmark against Standard Isolation Forest and Global LOF. LOF measures local reachability density, providing a mathematical contrast to tree-based isolation mechanisms.
+To handle clusters with different spreads, we standardize each raw score using the mean and standard deviation (or empirical quantile) of its closest known class:
+$$\tau(c) = \mu_c + k \cdot \sigma_c \quad \text{or} \quad S_c(z_s) = \hat{F}_c(-I_c(z_s))$$
+This puts dense and diffuse clusters on the same scale so subtle outliers can surface without dragging normal classes over the threshold.
 
-### Objective 3: Robustness to Missing Cadences, Photometric Noise & Missing Redshift
-* **The Problem**: Real-time alerts rarely have spectroscopic redshifts available ($>95\%$ have none), and bad weather or lunar cycles induce irregular cadence gaps.
-* **Our Innovation**: We stress-test the model under synthetic cadence dropouts ($20\% - 80\%$), escalated Gaussian photometric noise ($\alpha = 1.0 - 3.0$), and unmeasured host galaxy redshifts, introducing noise-augmented representations to preserve anomaly AUROC.
+### Objective 2: Comparing MCIF Against Other Anomaly Detectors
+Isolation Forests split data along axis-aligned cuts, which can struggle when latent clusters are curved or vary in density. We compare **MCIF** against a single **Global Isolation Forest**, **Global Local Outlier Factor (LOF)**, and a class-wise **Multi-Class LOF (MCLOF)** on the exact same splits to see where tree-based isolation helps and where local density works better.
+
+### Objective 3: Stress-Testing Against Missing Cadence, Noise, and Missing Redshift
+Live telescope alerts rarely come with spectroscopic host redshifts ($>95\%$ do not), and weather or lunar gaps drop observations unpredictably. We test our pipeline under `20%–80%` random cadence dropouts, scaled Gaussian flux noise ($\alpha = 1.0–3.0$), and missing or photometric-only redshifts, then test whether training the GRU with simulated noise and dropouts recovers lost AUROC.
 
 ---
 

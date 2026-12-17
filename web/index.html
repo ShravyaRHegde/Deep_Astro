@@ -64,14 +64,13 @@
 
             <h1 class="hero-title">
               <span class="hero-title-main">DeepAstro</span>
-              <span class="hero-title-poetic"><em>Listening for</em> cosmic anomalies.</span>
+              <span class="hero-title-poetic"><em>Spotting rare cosmic explosions</em> in real time.</span>
             </h1>
 
             <p class="hero-subtitle">
-              Automated real-time anomaly detection for exploding stars and rare cosmic transients.
-              Instead of forcing unknown events into standard textbook labels, DeepAstro learns the
-              boundaries of every known class and flags genuine astrophysical discoveries early
-              enough for rapid telescope follow-up.
+              Most sky-survey classifiers force every new explosion into a known textbook label.
+              DeepAstro checks each light curve against separate normality boundaries for every
+              known transient class so rare events stand out early enough for telescope follow-up.
             </p>
 
             <div class="hero-actions">
@@ -188,10 +187,10 @@
             <span class="section-kicker">Interactive Observatory View</span>
             <h2>Light Curve &amp; <em>Real-Time</em> Anomaly Trajectory</h2>
           </div>
-          <p class="section-desc">
-            Select an astronomical object below and drag the observation day slider (or press Play)
-            to watch how its light curve unfolds and how DeepAstro updates its anomaly score in real time.
-          </p>
+            <p class="section-desc">
+              Pick an object and scrub the day slider (or press Play) to watch its brightness evolve
+              and see how DeepAstro updates its anomaly score as new telescope epochs arrive.
+            </p>
         </div>
 
         <div class="card glass-plate explorer-card spotlight-surface reveal-item">
@@ -414,9 +413,8 @@
             <h2>Main Features Driving the Model&rsquo;s <em>Conclusion</em></h2>
           </div>
           <p class="section-desc">
-            DeepAstro combines sequential light-curve measurements with contextual and astrophysical
-            descriptors (186 ZTF features). Below are the primary signals that determine whether an
-            event is routine or an anomaly.
+            DeepAstro combines raw night-by-night brightness measurements with host context and
+            186 ZTF tabular features. Here are the signals that drive whether an object looks normal or rare.
           </p>
         </div>
 

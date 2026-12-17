@@ -1,22 +1,20 @@
-# Data Strategy & Compute Optimization
+# Data Strategy & Compute Notes
 
-## 1. Context: Laptop Execution & Memory Constraints
+## 1. Why We Keep Memory Usage Low
 
-A major concern when processing astronomical alert time series is computational demand. Astronomical data sets frequently contain tens of thousands of light curves, which can easily overwhelm personal computer RAM and cause freezes if loaded entirely into memory as raw multi-passband time series.
-
-This document outlines how Deep_Astro handles large-scale transient data efficiently, maintaining high detection fidelity while running comfortably on a standard laptop.
+Sky survey datasets often contain tens of thousands of multi-band light curves, which can quickly eat up RAM on a regular laptop if you load every raw sequence at once. This note explains how Deep_Astro keeps runs lightweight without losing accuracy.
 
 ---
 
-## 2. Will Subsampling or Splitting Hurt Accuracy?
+## 2. Does Subsampling Hurt Anomaly Detection?
 
-### Theoretical Foundation
-For anomaly detection—specifically Isolation Forests and Local Outlier Factor (LOF)—**massive datasets do not automatically yield better anomaly boundaries, and can actually degrade detection accuracy**:
+### Why Smaller Subsamples Actually Help
+For tree-based and density-based outlier models (Isolation Forest and LOF), throwing the full raw catalog at the detector does not automatically improve boundaries and can make detection worse:
 
 1. **Swamping and Masking in Isolation Forests**:
-   - *Swamping* occurs when normal points cluster closely around an outlier, artificially lengthening the tree path length and making an anomaly appear normal.
-   - *Masking* occurs when multiple outliers cluster near each other, partitioning together and disguising their anomalous nature.
-   - Foundational anomaly detection literature demonstrates that Isolation Forests perform optimally with **subsamples of 256 to 512 instances per tree**.
+   - *Swamping* happens when normal points crowd around an outlier, forcing trees to take more splits to isolate it and making it look normal.
+   - *Masking* happens when several outliers sit close together and get grouped into the same branch.
+   - Liu et al. (2008) showed that Isolation Forests work best with **subsamples of 256 to 512 points per tree**.
 
 2. **Latent Representation Compression**:
    - Raw light curves consist of sequential matrices ($N_{\text{timesteps}} \times 4$ dimensions).

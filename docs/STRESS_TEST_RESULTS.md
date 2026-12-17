@@ -42,9 +42,9 @@ This document reports the verified Stage 5 stress-testing results produced by [`
 | **80%** | SLSN | 0.3121 | **0.3883** | 0.3446 | **0.3883** | 0.3446 | Global LOF (-0.6033) |
 | **80%** | Kilonova | **0.7613** | 0.5988 | 0.5973 | 0.5804 | 0.6106 | Global IF (-0.1100) |
 
-**Key Findings:**
-* Severe cadence loss (`>= 40%`) sharply degrades `SLSN` separability across all detectors (from `0.9917` down to `0.3471` at `60%`).
-* For narrow, fast-evolving `Kilonova` flares, `MCIF+Adapt` retains strong separability up through `60%` dropout (`0.7167` vs. `0.5450` raw MCIF).
+**What we observed:**
+* Losing 40% or more of the epochs hurts `SLSN` accuracy sharply across every detector (dropping from `0.9917` to `0.3471` at `60%` dropout).
+* For short, fast-fading `Kilonova` flares, `MCIF+Adapt` still holds `0.7167` AUROC at `60%` dropout, well above raw MCIF (`0.5450`).
 
 ---
 
@@ -59,9 +59,9 @@ This document reports the verified Stage 5 stress-testing results produced by [`
 | **x3.0** | SLSN | 0.7906 | 0.8413 | 0.8104 | **0.8467** | 0.6125 | MCLOF (-0.1450) |
 | **x3.0** | Kilonova | 0.4567 | 0.5663 | 0.4950 | 0.5563 | **0.7533** | MCIF+Adapt (-0.1179) |
 
-**Key Findings:**
-* Moderate noise (`x1.5`, `x2.0`) causes minimal degradation on `SLSN` (`0.9592` AUROC with Global IF), while `x3.0` noise drops best AUROC by `-0.1450`.
-* `MCIF+Adapt` consistently outperforms all other detectors on `Kilonova` across every noise level (`0.8296` -> `0.7754` -> `0.7533`).
+**What we observed:**
+* Moderate noise (`x1.5` and `x2.0`) barely moves `SLSN` detection (`0.9592` AUROC with Global IF), though `x3.0` drops the best AUROC by `-0.1450`.
+* `MCIF+Adapt` gives the steadiest `Kilonova` scores across all three noise multipliers (`0.8296`, `0.7754`, and `0.7533`).
 
 ---
 
@@ -80,8 +80,8 @@ This document reports the verified Stage 5 stress-testing results produced by [`
 | **100% missing** | SLSN | **0.9888** | 0.9346 | 0.9850 | 0.9575 | 0.7583 | Global IF (-0.0029) |
 | **100% missing** | Kilonova | 0.4542 | **0.8538** | 0.6913 | 0.7679 | 0.7950 | Global LOF (-0.0175) |
 
-**Key Findings:**
-* The sequential light-curve branch compensates strongly when host redshift is unavailable: `SLSN` AUROC remains `0.9888` even at `100%` missing redshift, and `Kilonova` retains `0.8538` with `Global LOF` and `0.7950` with `MCIF+Adapt`.
+**What we observed:**
+* Even without host redshift (`100%` missing), the sequential light-curve features carry enough shape information to keep `SLSN` at `0.9888` AUROC and `Kilonova` at `0.8538` (`Global LOF`) / `0.7950` (`MCIF+Adapt`).
 
 ---
 

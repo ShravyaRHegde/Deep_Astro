@@ -1,19 +1,17 @@
-# Scientific Figures Guide: Deep_Astro Visualization Suite
+# Figures Guide (Stage 6)
 
-This guide provides comprehensive documentation, astrophysical interpretations, and reproduction instructions for the scientific figures generated in **Stage 6** of the Deep_Astro project.
+Notes, physical context, and reproduction commands for the four 300 DPI plots generated in Stage 6.
 
 ---
 
-## 1. Overview of Generated Publication Figures
+## 1. Summary of Figures
 
-All figures are rendered at **300 DPI** using publication-standard scientific aesthetics, colorblind-accessible palettes, and clear typographic hierarchy.
-
-| Figure File | Title / Subject | Key Scientific Finding |
+| Figure File | Title / Subject | Main Takeaway |
 | :--- | :--- | :--- |
-| [`figures/roc_curves_comparison.png`](../figures/roc_curves_comparison.png) | Multi-Model ROC Comparison across 4 Transient Classes | Demonstrates trade-offs between tree-based isolation (MCIF) and local density reachability (LOF) across diffuse vs. envelope manifolds. |
-| [`figures/model_win_distribution.png`](../figures/model_win_distribution.png) | 14-Class Real Benchmark & Model Win Distribution | MCIF wins 6 classes (dominating periodic stars), Global IF wins 4 classes, Global LOF wins 2 classes (SLSN, AGN), and MCIF+Adaptive wins 2 classes. |
-| [`figures/adaptive_threshold_lift.png`](../figures/adaptive_threshold_lift.png) | Adaptive Threshold Score Separation (Objective 1) | Resolves the "CaRT Dilemma": standardizing raw anomaly scores against nearest cluster variance separates subtle anomalies from common inliers. |
-| [`figures/latent_umap_projection.png`](../figures/latent_umap_projection.png) | 2D Manifold Projection of Clustered Latent Space | Visualizes the 100D latent space, showing clean separation of in-distribution astrophysical types and the peripheral positioning of rare anomalies. |
+| [`figures/roc_curves_comparison.png`](../figures/roc_curves_comparison.png) | ROC Comparison across 4 Transient Classes | Compares Isolation Forest variants and LOF across diffuse vs. clustered classes. |
+| [`figures/model_win_distribution.png`](../figures/model_win_distribution.png) | 14-Class Real Benchmark & Win Counts | MCIF wins 6 classes (especially periodic stars), Global IF wins 4, Global LOF wins 2 (SLSN, AGN), and MCIF+Adaptive wins 2. |
+| [`figures/adaptive_threshold_lift.png`](../figures/adaptive_threshold_lift.png) | Adaptive Threshold Score Separation (Objective 1) | Shows how cluster standardization pulls subtle CaRT anomalies away from common supernovae. |
+| [`figures/latent_umap_projection.png`](../figures/latent_umap_projection.png) | 2D Manifold Projection of 100D Latent Space | Shows known transient clusters alongside rare out-of-distribution anomalies. |
 
 ---
 

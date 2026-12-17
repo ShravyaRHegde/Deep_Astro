@@ -43,10 +43,10 @@ Calibrated 95th-percentile threshold: **`Adaptive z > +1.78`** (`+1.7772`).
 | `uLens-BSR_2` | **ANOMALY** | 16.2d | Day +28 | -11.8d | +2.45 |
 | `uLens-BSR_3` | **ANOMALY** | 16.9d | Never | — | +1.64 |
 
-### Key Observations
-1. **Early Post-Trigger Detection (0–3 Days)**: `Kilonova_2/3` (`Day +0`, `Day +3`), `CaRT_1/3` (`Day +0`), `PISN_1/3` (`Day +2`, `Day +0`), and `uLens-BSR_1` (`Day +2`) are all flagged within **0–3 days post-trigger**, providing **+0.9d to +31.6d** of lead time before peak brightness.
-2. **Double-Burst Detection (`uLens-BSR`)**: As seen in [`figures/realtime_anomaly_trajectories.png`](../figures/realtime_anomaly_trajectories.png), `uLens-BSR` re-crosses the threshold after its second lensing burst (~Day `+35` to `+55`).
-3. **Pre-Peak Normal Baseline Behavior**: `SNII` (`100%`) and `SNIb_2` stay below threshold post-trigger, while `SNIa` exhibits elevated early scores (`Day 0..+15`) before settling below `z = +1.0` after peak—highlighting why denser early-phase training snapshots (`0..15` days) are beneficial for suppressing early `SNIa` false alarms.
+### Summary of Observations
+1. **Early flags within 0–3 days**: `Kilonova_2/3` (`Day +0`, `Day +3`), `CaRT_1/3` (`Day +0`), `PISN_1/3` (`Day +2`, `Day +0`), and `uLens-BSR_1` (`Day +2`) cross the threshold right after trigger, giving between `+0.9d` and `+31.6d` of lead time before peak brightness.
+2. **Second-peak pickup (`uLens-BSR`)**: In [`figures/realtime_anomaly_trajectories.png`](../figures/realtime_anomaly_trajectories.png), `uLens-BSR` rises back above the threshold during its second lensing peak around Day `+35` to `+55`.
+3. **Early-phase false-positive trade-off**: `SNII` and `SNIb_2` stay below the cutoff after Day `0`, while `SNIa` spikes briefly during `Day 0..+15` before dropping below `z = +1.0` post-peak. Adding denser `0..15`-day training snapshots would help suppress those early `SNIa` flags.
 
 ---
 

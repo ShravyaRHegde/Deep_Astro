@@ -1,11 +1,11 @@
 # Experimental Design & Evaluation Protocol
 
-## 1. Experimental Goals
+## 1. Goals
 
-This project investigates three core research directions:
-1. **Dynamic Thresholding**: Evaluating whether class-conditioned thresholding improves recovery of challenging rare transients without inflating false positives.
-2. **Algorithm Comparison**: Benchmarking MCIF against Global Isolation Forest, Global LOF, and Multi-Class LOF (MCLOF).
-3. **Observational Robustness**: Stress-testing the anomaly detection pipeline against degraded astronomical alert conditions.
+The experiments test three main questions:
+1. **Adaptive Thresholding**: Does normalizing anomaly scores per class cluster recover subtle rare transients without flooding normal classes with false alarms?
+2. **Detector Comparison**: On the exact same splits and features, how does MCIF compare against Global Isolation Forest, Global LOF, and Multi-Class LOF (MCLOF)?
+3. **Observational Robustness**: How quickly does accuracy drop under missing cadences, added flux noise, or missing host redshifts, and does training with simulated degradations recover it?
 
 ---
 

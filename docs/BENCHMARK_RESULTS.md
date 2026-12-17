@@ -42,11 +42,11 @@ This document details the experimental results obtained from evaluating anomaly 
 
 ---
 
-## 3. Scientific Insights for Project Report & Thesis
+## 3. Main Takeaways
 
-1. **Where MCIF Outperforms All Other Models**:
-   * MCIF dominates on structurally complex, multi-cluster categories like **Periodic stars** (CEP, DSCT, E, RRL). Because periodic variables have tightly clustered subtypes with distinct light-curve shapes, training a separate isolation forest per class isolates genuine outliers significantly better than a single global forest.
-2. **Where LOF Surpasses Tree-Based Partitioning**:
-   * For **SLSN** (Superluminous Supernovae) and **AGN**, Global LOF achieved top scores (**0.6960** and **0.6013**). LOF's local density metric handles diffuse, low-density fringe distributions where tree-based axis cuts struggle.
-3. **Where Adaptive Thresholding Improves Detection**:
-   * On classes with wide variance like **Blazars** and **LPV**, cluster standardization ($z = \frac{\text{score} - \mu}{\sigma}$) provided the highest AUROC (**0.6850** and **0.9840**), confirming that adjusting thresholds dynamically to individual class variances prevents false alarms.
+1. **Where MCIF works best**:
+   MCIF performs best on multi-subtype **Periodic stars** (CEP, DSCT, E, RRL). Because periodic classes split into tight subgroups with distinct light-curve shapes, fitting a separate forest per class works much better than pooling everything into one global forest.
+2. **Where density-based LOF wins**:
+   On diffuse, low-density classes like **SLSN** (`0.6960`) and **AGN** (`0.6013`), Global LOF beat all Isolation Forest variants because reachability density handles spread-out outliers better than axis-aligned splits.
+3. **Where adaptive thresholding helps**:
+   For classes with wide internal variance such as **Blazar** (`0.6850`) and **LPV** (`0.9840`), standardizing scores per cluster ($z = \frac{\text{score} - \mu}{\sigma}$) produced the top AUROC across all five methods.

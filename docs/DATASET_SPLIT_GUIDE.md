@@ -1,15 +1,13 @@
 # Dataset Splitting & Experimental Protocol Guide
 
-## 1. Executive Summary
+## 1. Overview
 
-When experimenting with multiple machine learning algorithms (MCIF, Global Isolation Forest, Global LOF, Multi-Class LOF), you **do not need to train on the entire massive raw dataset** to achieve high accuracy. 
+When comparing anomaly detectors (MCIF, Global Isolation Forest, Global LOF, Multi-Class LOF), you do not need to pass the entire raw archive into every model at once. In fact, fitting Isolation Forests on overly huge training sets can blur outlier boundaries through statistical swamping.
 
-In fact, training anomaly detectors on massive datasets often **degrades detection accuracy** due to statistical "swamping." 
-
-This guide explains how to split and subsample the dataset correctly so that:
-1. Your laptop runs fast and cool without memory spikes (< 250 MB RAM).
-2. The comparison between algorithms is 100% scientifically fair and rigorous.
-3. The evaluation accuracy matches or exceeds published academic standards.
+We split and subsample the data so that:
+1. Experiments run smoothly on a regular laptop (< 250 MB RAM).
+2. Every detector is tested on the exact same split for a fair comparison.
+3. Class imbalance matches real survey proportions.
 
 ---
 
