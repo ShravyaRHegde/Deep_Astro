@@ -559,3 +559,68 @@ def plot_latent_umap_projection(
         print(f"[✓] Saved 2D Latent Projection ({method_name}) to {save_path}")
 
     return fig
+
+
+# -----------------------------------------------------------------------------
+# 5. Real-Time Streaming Anomaly Trajectories (Stage 7)
+# -----------------------------------------------------------------------------
+def plot_realtime_trajectories(
+    traj_df: pd.DataFrame,
+    threshold_adaptive: float,
+    save_path: Optional[str] = "figures/realtime_anomaly_trajectories.png",
+) -> plt.Figure:
+    """Plots mean +/- 1 std adaptive anomaly score trajectories from -30 to +70 days."""
+    apply_publication_style()
+
+    fig, ax = plt.subplots(figsize=(13, 7))
+
+    class_styles = {
+        "SNIa": ("#3182ce", "--", "Normal: SNIa"),
+        "SNII": ("#38a169", "--", "Normal: SNII"),
+        "SNIb": ("#718096", ":", "Normal: SNIb"),
+        "Kilonova": ("#b83280", "-", "Anomaly: Kilonova"),
+        "CaRT": ("#e53e3e", "-", "Anomaly: CaRT"),
+        "PISN": ("#d97706", "-", "Anomaly: PISN"),
+        "uLens-BSR": ("#805ad5", "-", "Anomaly: uLens-BSR"),
+    }
+
+    for cls_name, (color, ls, label) in class_styles.items():
+        sub = traj_df[traj_df["true_class"] == cls_name]
+        if sub.empty:
+            continue
+        stats = sub.groupby("day_rel_trigger")["adaptive_z_score"].agg(["mean", "std"]).reset_index()
+        days = stats["day_rel_trigger"].values
+        mean = stats["mean"].values
+        std = stats["std"].fillna(0.0).values
+        is_anom = bool(sub["is_anomaly"].iloc[0])
+
+        ax.plot(days, mean, color=color, linestyle=ls, linewidth=2.4 if is_anom else 1.7, label=label)
+        if is_anom:
+            ax.fill_between(days, mean - std, mean + std, color=color, alpha=0.14)
+
+    ax.axhline(
+        threshold_adaptive,
+        color="#c53030",
+        linestyle="-.",
+        linewidth=1.6,
+        label=f"95th-Percentile Adaptive Threshold (z = {threshold_adaptive:+.2f})",
+    )
+    ax.axvline(0.0, color="#2d3748", linestyle=":", linewidth=1.4, label="Alert Trigger (Day 0)")
+
+    ax.set_xlim(-30, 70)
+    ax.set_xlabel("Days Relative to Alert Trigger", fontsize=11)
+    ax.set_ylabel("Cluster-Standardized Anomaly Score (z)", fontsize=11)
+    ax.set_title(
+        "Real-Time Streaming Anomaly Trajectories A(z_s, t) from -30 to +70 Days\n"
+        "Pre-Trained Dual-Stream GRU + MCIF + Adaptive Thresholding",
+        pad=12,
+        fontsize=13,
+    )
+    ax.legend(loc="upper left", frameon=True, fontsize=9, ncol=2)
+
+    if save_path:
+        os.makedirs(os.path.dirname(save_path), exist_ok=True)
+        fig.savefig(save_path, bbox_inches="tight")
+        print(f"[✓] Saved Real-Time Trajectory plot to {save_path}")
+
+    return fig

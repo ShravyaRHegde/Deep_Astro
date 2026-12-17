@@ -5,6 +5,7 @@ from .plots import (
     plot_model_win_distribution,
     plot_adaptive_threshold_lift,
     plot_latent_umap_projection,
+    plot_realtime_trajectories,
 )
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "plot_model_win_distribution",
     "plot_adaptive_threshold_lift",
     "plot_latent_umap_projection",
+    "plot_realtime_trajectories",
 ]

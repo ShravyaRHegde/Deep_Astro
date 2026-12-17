@@ -17,10 +17,10 @@
 │   ├── Stage 4: Multi-Model Anomaly Detection & 14-Class Real Benchmark [DONE]          │
 │   ├── Stage 4.5: End-to-End Dual-Stream GRU + MCIF + Adaptive Demo [DONE]              │
 │   ├── Stage 5: Observational Robustness & Stress-Testing Suite [DONE - PR #1 Merged]   │
-│   └── Stage 6: Scientific Visualization & Plotting Suite [DONE - Merged]               │
+│   ├── Stage 6: Scientific Visualization & Plotting Suite [DONE - Merged]               │
+│   └── Stage 7: Real-Time Alert Stream & GRU Sequential Pipeline [DONE - Merged]        │
 ├────────────────────────────────────────────────────────────────────────────────────────┤
 │ REMAINING WORK (Modular Branches)                                                      │
-│   ├── Stage 7: Real-Time Alert Stream & GRU Sequential Pipeline (Branch: feature/stage-7)│
 │   └── Stage 8: Capstone Report, Presentation Deck & Integration (Branch: feature/stage-8)│
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -85,47 +85,18 @@ The following stages have been implemented, tested, and integrated into `main`:
   * Generated all 4 publication figures in `figures/`: `roc_curves_comparison.png`, `model_win_distribution.png`, `adaptive_threshold_lift.png`, and `latent_umap_projection.png`.
   * Documented visual interpretations and reproduction instructions in [docs/FIGURES_GUIDE.md](docs/FIGURES_GUIDE.md).
 
+### Stage 7: Real-Time Alert Stream Simulator & Sequential GRU Pipeline
+* **Status**: **Completed** (`feature/stage-7-alert-streaming` merged & verified on `main`)
+* **Key Deliverables**:
+  * Implemented [`src/streaming/alert_stream.py`](src/streaming/alert_stream.py) (`load_pretrained_astromcad_encoder`, `RealTimeAlertStream`, `compute_first_detection_day`) loading `astromcad` `HostClassifier.h5` weights (`124,942` params) in Keras 3.
+  * Implemented [`experiments/run_realtime_stream.py`](experiments/run_realtime_stream.py) evaluating 1-day trajectories from `-30` to `+70` days (`1,818` rows across normal & anomalous classes).
+  * Saved trajectory data to [`results/realtime_trajectories.csv`](results/realtime_trajectories.csv), plot to [`figures/realtime_anomaly_trajectories.png`](figures/realtime_anomaly_trajectories.png), and documentation to [docs/REALTIME_STREAMING.md](docs/REALTIME_STREAMING.md).
+
 ---
 
 ## 3. Work Breakdown Structure for Remaining Stages (Collaborator Guide)
 
-To allow contributors to work concurrently without merge conflicts or breaking the working `main` branch, the remaining tasks are split into two decoupled stages:
-
-```
-                                           main (Stages 1–6)
-                                                   │
-                                  ┌────────────────┴────────────────┐
-                                  ▼                                 ▼
-                             [ Stage 7 ]                       [ Stage 8 ]
-                            Alert Stream                      Final Report
-                         feature/stage-7                   feature/stage-8
-                                  │                                 │
-                                  └────────────────┬────────────────┘
-                                                   ▼
-                                            Merged into main
-```
-
-### ⚡ Stage 7: Real-Time Alert Stream Simulator & Sequential GRU Pipeline
-
-* **Objective**: Connect the trained recurrent neural network (GRU) encoder to simulate streaming alerts in real-time and compute early anomaly scores (from $-30$ to $+70$ days relative to trigger).
-* **Suggested Assignee**: Collaborator / Team Member C
-* **Git Branch**: `feature/stage-7-alert-streaming`
-* **Input Files Required**:
-  * `src/models/encoder.py`
-  * `astromcad` pre-trained weights (`HostClassifier.h5`, `NoHostClassifier.h5`)
-* **Deliverables**:
-  1. Create alert streaming simulator: `src/streaming/alert_stream.py`.
-  2. Create experiment script: `experiments/run_realtime_stream.py`.
-  3. Implement temporal anomaly trajectory tracking:
-     * Compute $A(z_s, t)$ at 1-day intervals from trigger $-30$ to $+70$ days.
-     * Demonstrate early detection of fast transients (Kilonovae / SLSN) *before* or *at* peak brightness.
-  4. Output trajectory CSV: `results/realtime_trajectories.csv`.
-  5. Write documentation: `docs/REALTIME_STREAMING.md`.
-* **Acceptance Criteria**:
-  * Successfully loads GRU weights and computes anomaly scores at varying light-curve phases.
-  * Proves whether anomalies can be detected within 3–5 days post-trigger.
-
----
+Only **Stage 8** remains to consolidate all results into the final capstone report and presentation deck on branch `feature/stage-8-final-report`.
 
 ### 📝 Stage 8: Capstone Report, Presentation Deck & Integration
 
