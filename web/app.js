@@ -19,6 +19,15 @@ const PREFERRED_ORDER = [
   "SNIa_1",
 ];
 
+const POINTER_STATE = {
+  targetX: window.innerWidth * 0.5,
+  targetY: window.innerHeight * 0.35,
+  x: window.innerWidth * 0.5,
+  y: window.innerHeight * 0.35,
+  normX: 0,
+  normY: 0,
+};
+
 function svgEl(tag, attrs = {}, text = null) {
   const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -33,8 +42,369 @@ function formatDay(d) {
 }
 
 /* --------------------------------------------------------------------------
+   0A. Interactive Chart Tooltip
+   -------------------------------------------------------------------------- */
+function showTooltip(evt, title, rows) {
+  const tip = document.getElementById("chart-tooltip");
+  if (!tip) return;
+
+  tip.innerHTML = `
+    <div class="chart-tooltip-title">${title}</div>
+    ${rows
+      .map(
+        ([k, v]) => `
+        <div class="chart-tooltip-row">
+          <span>${k}</span>
+          <strong>${v}</strong>
+        </div>`
+      )
+      .join("")}
+  `;
+  tip.classList.remove("hidden");
+
+  const pad = 14;
+  const rect = tip.getBoundingClientRect();
+  let left = evt.clientX + pad;
+  let top = evt.clientY - rect.height - pad;
+
+  if (left + rect.width > window.innerWidth - 12) {
+    left = evt.clientX - rect.width - pad;
+  }
+  if (top < 12) {
+    top = evt.clientY + pad;
+  }
+
+  tip.style.left = `${Math.max(8, left)}px`;
+  tip.style.top = `${Math.max(8, top)}px`;
+}
+
+function hideTooltip() {
+  const tip = document.getElementById("chart-tooltip");
+  if (tip) tip.classList.add("hidden");
+}
+
+function bindTooltip(el, getTitle, getRows) {
+  el.classList.add("svg-interactive-point", "interactive-target");
+  el.setAttribute("data-cursor", "Inspect");
+  el.addEventListener("mouseenter", (e) => showTooltip(e, getTitle(), getRows()));
+  el.addEventListener("mousemove", (e) => showTooltip(e, getTitle(), getRows()));
+  el.addEventListener("mouseleave", hideTooltip);
+}
+
+/* --------------------------------------------------------------------------
+   0B. Pointer Differentiation, Card Spotlights & Clickable Cursor Ring
+   -------------------------------------------------------------------------- */
+function initPointerEffects() {
+  const ring = document.getElementById("cursor-ring");
+  const ringLabel = ring ? ring.querySelector(".cursor-ring-label") : null;
+  const root = document.documentElement;
+  const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  const clickableSelector =
+    "a, button, select, input[type='range'], .interactive-target, .figure-card, .step-box, .algo-mini-card, [data-clickable-row]";
+
+  let activeSurfaces = new Set();
+
+  document.addEventListener("pointermove", (e) => {
+    POINTER_STATE.targetX = e.clientX;
+    POINTER_STATE.targetY = e.clientY;
+    POINTER_STATE.normX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+    POINTER_STATE.normY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+
+    if (ring && isFinePointer) {
+      ring.classList.add("visible");
+      ring.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+
+      const hitClickable = e.target && e.target.closest ? e.target.closest(clickableSelector) : null;
+      if (hitClickable) {
+        ring.classList.add("is-clickable");
+        const labelText = hitClickable.getAttribute("data-cursor") || "";
+        if (labelText && ringLabel) {
+          ringLabel.textContent = labelText;
+          ring.classList.add("has-label");
+        } else {
+          ring.classList.remove("has-label");
+        }
+      } else {
+        ring.classList.remove("is-clickable", "has-label");
+      }
+    }
+
+    // Card-level glass surface & border spotlight
+    const path = e.composedPath ? e.composedPath() : [];
+    const nextSurfaces = new Set();
+    for (const node of path) {
+      if (node instanceof Element && node.classList.contains("spotlight-surface")) {
+        nextSurfaces.add(node);
+        const rect = node.getBoundingClientRect();
+        node.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        node.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        node.style.setProperty("--spot-alpha", "1");
+      }
+    }
+
+    for (const prev of activeSurfaces) {
+      if (!nextSurfaces.has(prev)) {
+        prev.style.setProperty("--spot-alpha", "0");
+      }
+    }
+    activeSurfaces = nextSurfaces;
+  });
+
+  document.addEventListener("pointerdown", () => {
+    if (ring) ring.classList.add("is-pressed");
+  });
+
+  document.addEventListener("pointerup", () => {
+    if (ring) ring.classList.remove("is-pressed");
+  });
+
+  document.addEventListener("pointerleave", () => {
+    if (ring) ring.classList.remove("visible", "is-clickable", "has-label");
+    for (const prev of activeSurfaces) {
+      prev.style.setProperty("--spot-alpha", "0");
+    }
+    activeSurfaces.clear();
+  });
+
+  function animateAmbient() {
+    POINTER_STATE.x += (POINTER_STATE.targetX - POINTER_STATE.x) * 0.14;
+    POINTER_STATE.y += (POINTER_STATE.targetY - POINTER_STATE.y) * 0.14;
+    root.style.setProperty("--cursor-x", `${POINTER_STATE.x.toFixed(1)}px`);
+    root.style.setProperty("--cursor-y", `${POINTER_STATE.y.toFixed(1)}px`);
+    requestAnimationFrame(animateAmbient);
+  }
+  requestAnimationFrame(animateAmbient);
+}
+
+/* --------------------------------------------------------------------------
+   0C. Procedural Spiral Galaxy Hero Canvas (Inspired by Deep-Space Imaging)
+   -------------------------------------------------------------------------- */
+function initGalaxyCanvas() {
+  const canvas = document.getElementById("galaxy-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  // Deterministic PRNG so the galaxy looks curated and consistent
+  let seed = 4219;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  // Pre-render the rich spiral galaxy onto an offscreen canvas for crisp 60fps parallax
+  const galaxyBuffer = document.createElement("canvas");
+  const gSize = 1100;
+  galaxyBuffer.width = gSize;
+  galaxyBuffer.height = gSize;
+  const gctx = galaxyBuffer.getContext("2d");
+  const half = gSize / 2;
+
+  // Galactic core warm dust glow
+  const coreGlow = gctx.createRadialGradient(half, half, 4, half, half, half * 0.85);
+  coreGlow.addColorStop(0.0, "rgba(255, 241, 224, 0.92)");
+  coreGlow.addColorStop(0.08, "rgba(224, 174, 134, 0.56)");
+  coreGlow.addColorStop(0.22, "rgba(156, 46, 62, 0.28)");
+  coreGlow.addColorStop(0.48, "rgba(86, 18, 30, 0.14)");
+  coreGlow.addColorStop(1.0, "rgba(6, 3, 4, 0)");
+  gctx.fillStyle = coreGlow;
+  gctx.fillRect(0, 0, gSize, gSize);
+
+  // Spiral arm clouds + H-alpha crimson star-forming knots + silver-blue rim stars
+  const numArmParticles = 5200;
+  const arms = 2;
+  for (let i = 0; i < numArmParticles; i++) {
+    const t = Math.pow(rand(), 0.72);
+    const radius = 14 + t * (half * 0.88);
+    const armIndex = i % arms;
+    const armBaseAngle = (armIndex * Math.PI * 2) / arms;
+    const windAngle = 3.15 * Math.log(1 + radius * 0.032);
+    const spread = (rand() - 0.5) * (0.42 + t * 0.78) + (rand() - 0.5) * 0.28;
+    const angle = armBaseAngle + windAngle + spread;
+
+    // Slight elliptical tilt for natural perspective
+    const x = half + Math.cos(angle) * radius;
+    const y = half + Math.sin(angle) * radius * 0.76;
+
+    const roll = rand();
+    if (roll < 0.23 && radius > 42) {
+      // Crimson H-alpha star-forming nebula knot (like Image 1)
+      const nr = 3 + rand() * 14;
+      const neb = gctx.createRadialGradient(x, y, 0, x, y, nr);
+      neb.addColorStop(0, `rgba(186, 44, 62, ${0.22 + rand() * 0.22})`);
+      neb.addColorStop(0.55, `rgba(122, 22, 36, ${0.09 + rand() * 0.08})`);
+      neb.addColorStop(1, "rgba(122, 22, 36, 0)");
+      gctx.fillStyle = neb;
+      gctx.beginPath();
+      gctx.arc(x, y, nr, 0, Math.PI * 2);
+      gctx.fill();
+    } else if (roll < 0.52) {
+      // Warm dusty core / spiral starlight
+      const alpha = (1 - t * 0.6) * (0.18 + rand() * 0.55);
+      const sz = 0.6 + rand() * 1.5;
+      gctx.fillStyle = radius < 130
+        ? `rgba(246, 222, 198, ${alpha})`
+        : `rgba(220, 206, 212, ${alpha * 0.85})`;
+      gctx.beginPath();
+      gctx.arc(x, y, sz, 0, Math.PI * 2);
+      gctx.fill();
+    } else {
+      // Faint cool slate-white outer spiral starlight
+      const alpha = (1 - t * 0.45) * (0.12 + rand() * 0.4);
+      const sz = 0.5 + rand() * 1.25;
+      gctx.fillStyle = `rgba(186, 202, 226, ${alpha})`;
+      gctx.beginPath();
+      gctx.arc(x, y, sz, 0, Math.PI * 2);
+      gctx.fill();
+    }
+  }
+
+  // Deep field stars across hero canvas
+  const fieldStars = Array.from({ length: 130 }, () => ({
+    x: rand(),
+    y: rand(),
+    r: 0.5 + rand() * 1.35,
+    a: 0.2 + rand() * 0.65,
+    twinkleSpeed: 0.8 + rand() * 2.0,
+    phase: rand() * Math.PI * 2,
+    tint: rand() < 0.22 ? "226, 152, 160" : "244, 236, 232",
+  }));
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(300, rect.width);
+    height = Math.max(260, rect.height);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+
+  let rot = -0.25;
+  let px = 0;
+  let py = 0;
+
+  function render(now) {
+    const t = now * 0.001;
+    rot += 0.00028;
+    px += (POINTER_STATE.normX * 16 - px) * 0.05;
+    py += (POINTER_STATE.normY * 10 - py) * 0.05;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    // Subtle field stars
+    for (const s of fieldStars) {
+      const alpha = s.a * (0.72 + 0.28 * Math.sin(t * s.twinkleSpeed + s.phase));
+      ctx.fillStyle = `rgba(${s.tint}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * width + px * 0.35, s.y * height + py * 0.35, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Draw spiral galaxy anchored to right-center for dramatic editorial balance
+    ctx.save();
+    const gx = width * 0.72 + px;
+    const gy = height * 0.5 + py;
+    const drawScale = Math.max(width, height) * 0.92;
+    ctx.translate(gx, gy);
+    ctx.rotate(rot);
+    ctx.globalAlpha = 0.88;
+    ctx.drawImage(galaxyBuffer, -drawScale * 0.5, -drawScale * 0.5, drawScale, drawScale);
+    ctx.restore();
+
+    requestAnimationFrame(render);
+  }
+
+  requestAnimationFrame(render);
+}
+
+/* --------------------------------------------------------------------------
+   0D. Scroll Reveal, Active Nav & Interactive Pipeline Steps
+   -------------------------------------------------------------------------- */
+function initScrollAndStepUX() {
+  const revealItems = document.querySelectorAll(".reveal-item");
+  const revealVisible = () => {
+    const vh = window.innerHeight || 900;
+    revealItems.forEach((el) => {
+      if (!el.classList.contains("in-view")) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh + 140) {
+          el.classList.add("in-view");
+        }
+      }
+    });
+  };
+
+  if ("IntersectionObserver" in window) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in-view");
+            obs.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.04, rootMargin: "140px 0px 140px 0px" }
+    );
+    revealItems.forEach((el) => obs.observe(el));
+    window.addEventListener("scroll", revealVisible, { passive: true });
+    window.addEventListener("hashchange", revealVisible);
+    revealVisible();
+  } else {
+    revealItems.forEach((el) => el.classList.add("in-view"));
+  }
+
+  // Active nav highlight based on scroll position
+  const sections = ["home", "light-curves", "features", "results", "figures"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+  const navLinks = document.querySelectorAll(".nav-link");
+
+  function updateActiveNav() {
+    const scrollY = window.scrollY + 140;
+    let current = "home";
+    for (const sec of sections) {
+      if (sec.offsetTop <= scrollY) current = sec.id;
+    }
+    navLinks.forEach((link) => {
+      link.classList.toggle("active", link.dataset.section === current);
+    });
+  }
+  window.addEventListener("scroll", updateActiveNav, { passive: true });
+  updateActiveNav();
+
+  // Interactive Pipeline steps: click highlights & scrolls smoothly to relevant section
+  const stepTargets = ["#light-curves", "#features", "#results", "#light-curves"];
+  document.querySelectorAll(".step-box").forEach((box) => {
+    const activate = () => {
+      document.querySelectorAll(".step-box").forEach((b) => b.classList.remove("step-active"));
+      box.classList.add("step-active");
+      const targetId = stepTargets[Number(box.dataset.step)] || "#light-curves";
+      const targetEl = document.querySelector(targetId);
+      if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    box.addEventListener("click", activate);
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activate();
+      }
+    });
+  });
+}
+
+/* --------------------------------------------------------------------------
    1. Interactive Light Curve + Real-Time Anomaly Score Charts
--------------------------------------------------------------------------- */
+   -------------------------------------------------------------------------- */
 function renderObjectSelector() {
   const select = document.getElementById("object-select");
   const events = [...DASHBOARD.stream_events];
@@ -83,8 +453,8 @@ function renderLightCurveSVG(ev) {
   wrap.innerHTML = "";
 
   const W = 540;
-  const H = 260;
-  const pad = { l: 50, r: 18, t: 18, b: 36 };
+  const H = 264;
+  const pad = { l: 50, r: 18, t: 20, b: 36 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
 
@@ -97,57 +467,85 @@ function renderLightCurveSVG(ev) {
   const yScale = (flux) => pad.t + plotH - ((flux - minF) / (maxF - minF)) * plotH;
 
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const defs = svgEl("defs");
+  const areaGrad = svgEl("linearGradient", { id: "flux-area-grad", x1: "0", y1: "0", x2: "0", y2: "1" });
+  areaGrad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#b53d4e", "stop-opacity": "0.34" }));
+  areaGrad.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#b53d4e", "stop-opacity": "0.0" }));
+  defs.appendChild(areaGrad);
+  svg.appendChild(defs);
 
   // Grid & axes
   for (const d of [-30, -15, 0, 15, 30, 50, 70]) {
     const x = xScale(d);
-    svg.appendChild(svgEl("line", { x1: x, y1: pad.t, x2: x, y2: pad.t + plotH, stroke: "#e5edf9", "stroke-width": 1 }));
-    svg.appendChild(svgEl("text", { x, y: H - 12, "text-anchor": "middle", "font-size": 10.5, fill: "#5a6e91" }, d >= 0 ? `+${d}d` : `${d}d`));
+    svg.appendChild(svgEl("line", { x1: x, y1: pad.t, x2: x, y2: pad.t + plotH, stroke: "rgba(226,172,178,0.10)", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x, y: H - 12, "text-anchor": "middle", "font-size": 10.5, fill: "#9e8884" }, d >= 0 ? `+${d}d` : `${d}d`));
   }
 
   for (let i = 0; i <= 4; i++) {
     const val = minF + (i / 4) * (maxF - minF);
     const y = yScale(val);
-    svg.appendChild(svgEl("line", { x1: pad.l, y1: y, x2: pad.l + plotW, y2: y, stroke: "#e5edf9", "stroke-width": 1 }));
-    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 3.5, "text-anchor": "end", "font-size": 10.5, fill: "#5a6e91" }, val.toFixed(1)));
+    svg.appendChild(svgEl("line", { x1: pad.l, y1: y, x2: pad.l + plotW, y2: y, stroke: "rgba(226,172,178,0.10)", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 3.5, "text-anchor": "end", "font-size": 10.5, fill: "#9e8884" }, val.toFixed(1)));
   }
 
-  // Trigger (Day 0) & Peak markers (place labels on opposite sides so fast peaks never overlap Trigger)
+  // Trigger (Day 0) & Peak markers
   const xZero = xScale(0);
-  svg.appendChild(svgEl("line", { x1: xZero, y1: pad.t, x2: xZero, y2: pad.t + plotH, stroke: "#64748b", "stroke-dasharray": "4,3", "stroke-width": 1.3 }));
-  svg.appendChild(svgEl("text", { x: xZero - 5, y: pad.t + 12, "text-anchor": "end", "font-size": 10, fill: "#475569", "font-weight": 600 }, "Trigger"));
+  svg.appendChild(svgEl("line", { x1: xZero, y1: pad.t, x2: xZero, y2: pad.t + plotH, stroke: "rgba(244,236,232,0.42)", "stroke-dasharray": "4,3", "stroke-width": 1.2 }));
+  svg.appendChild(svgEl("text", { x: xZero - 5, y: pad.t + 12, "text-anchor": "end", "font-size": 10, fill: "#cbbab5", "font-weight": 600 }, "Trigger"));
 
   const xPeak = xScale(ev.peak_day);
   const peakAnchorRight = xPeak > W - 85;
-  svg.appendChild(svgEl("line", { x1: xPeak, y1: pad.t, x2: xPeak, y2: pad.t + plotH, stroke: "#d97706", "stroke-dasharray": "3,3", "stroke-width": 1.3 }));
-  svg.appendChild(svgEl("text", { x: peakAnchorRight ? xPeak - 5 : xPeak + 5, y: pad.t + 12, "text-anchor": peakAnchorRight ? "end" : "start", "font-size": 10, fill: "#b45309", "font-weight": 600 }, `Peak (${ev.peak_day.toFixed(1)}d)`));
+  svg.appendChild(svgEl("line", { x1: xPeak, y1: pad.t, x2: xPeak, y2: pad.t + plotH, stroke: "#cfa06c", "stroke-dasharray": "3,3", "stroke-width": 1.3 }));
+  svg.appendChild(svgEl("text", { x: peakAnchorRight ? xPeak - 5 : xPeak + 5, y: pad.t + 12, "text-anchor": peakAnchorRight ? "end" : "start", "font-size": 10, fill: "#e4bc8f", "font-weight": 600 }, `Peak (${ev.peak_day.toFixed(1)}d)`));
 
   // Unobserved future curve hint
   if (ev.observations.length > 1) {
     const ghostD = ev.observations
       .map((o, i) => `${i === 0 ? "M" : "L"}${xScale(o.day).toFixed(1)},${yScale(o.flux).toFixed(1)}`)
       .join(" ");
-    svg.appendChild(svgEl("path", { d: ghostD, fill: "none", stroke: "#cbd5e1", "stroke-width": 1.4, "stroke-dasharray": "3,3" }));
+    svg.appendChild(svgEl("path", { d: ghostD, fill: "none", stroke: "rgba(226,172,178,0.22)", "stroke-width": 1.3, "stroke-dasharray": "3,3" }));
   }
 
-  // Observed trajectory so far
+  // Observed area + trajectory so far
   if (visibleObs.length > 1) {
-    const pathD = visibleObs
+    const lineSegs = visibleObs
       .map((o, i) => `${i === 0 ? "M" : "L"}${xScale(o.day).toFixed(1)},${yScale(o.flux).toFixed(1)}`)
       .join(" ");
-    svg.appendChild(svgEl("path", { d: pathD, fill: "none", stroke: "#1d4ed8", "stroke-width": 2.3 }));
+    const firstX = xScale(visibleObs[0].day).toFixed(1);
+    const lastX = xScale(visibleObs[visibleObs.length - 1].day).toFixed(1);
+    const baseY = (pad.t + plotH).toFixed(1);
+    const areaD = `${lineSegs} L${lastX},${baseY} L${firstX},${baseY} Z`;
+
+    svg.appendChild(svgEl("path", { d: areaD, fill: "url(#flux-area-grad)" }));
+    svg.appendChild(svgEl("path", { d: lineSegs, fill: "none", stroke: "#c94b5b", "stroke-width": 2.3 }));
   }
 
   for (const o of visibleObs) {
-    svg.appendChild(svgEl("circle", { cx: xScale(o.day), cy: yScale(o.flux), r: 3.4, fill: "#1d4ed8", stroke: "#ffffff", "stroke-width": 1 }));
+    const dot = svgEl("circle", {
+      cx: xScale(o.day),
+      cy: yScale(o.flux),
+      r: 3.8,
+      fill: "#c94b5b",
+      stroke: "#f4ece8",
+      "stroke-width": 1.1,
+    });
+    bindTooltip(
+      dot,
+      () => `${ev.event_id} • ${formatDay(o.day)}`,
+      () => [
+        ["Scaled Flux", o.flux.toFixed(3)],
+        ["Epochs So Far", `${o.n_obs}`],
+        ["Peak Epoch", `${ev.peak_day.toFixed(1)}d`],
+      ]
+    );
+    svg.appendChild(dot);
   }
 
   // Current day cursor
   const xCur = xScale(CURRENT_DAY);
-  svg.appendChild(svgEl("line", { x1: xCur, y1: pad.t, x2: xCur, y2: pad.t + plotH, stroke: "#0a1f44", "stroke-width": 1.4, opacity: 0.45 }));
+  svg.appendChild(svgEl("line", { x1: xCur, y1: pad.t, x2: xCur, y2: pad.t + plotH, stroke: "#f4ece8", "stroke-width": 1.2, opacity: 0.42 }));
 
-  // Axis label
-  svg.appendChild(svgEl("text", { x: 14, y: pad.t + plotH / 2, transform: `rotate(-90 14 ${pad.t + plotH / 2})`, "text-anchor": "middle", "font-size": 10.5, fill: "#334155", "font-weight": 600 }, "Scaled Flux (f)"));
+  svg.appendChild(svgEl("text", { x: 14, y: pad.t + plotH / 2, transform: `rotate(-90 14 ${pad.t + plotH / 2})`, "text-anchor": "middle", "font-size": 10.5, fill: "#cbbab5", "font-weight": 600 }, "Scaled Flux (f)"));
   wrap.appendChild(svg);
 }
 
@@ -156,8 +554,8 @@ function renderScoreCurveSVG(ev) {
   wrap.innerHTML = "";
 
   const W = 540;
-  const H = 260;
-  const pad = { l: 50, r: 18, t: 18, b: 36 };
+  const H = 264;
+  const pad = { l: 50, r: 18, t: 20, b: 36 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
 
@@ -174,48 +572,60 @@ function renderScoreCurveSVG(ev) {
 
   for (const d of [-30, -15, 0, 15, 30, 50, 70]) {
     const x = xScale(d);
-    svg.appendChild(svgEl("line", { x1: x, y1: pad.t, x2: x, y2: pad.t + plotH, stroke: "#e5edf9", "stroke-width": 1 }));
-    svg.appendChild(svgEl("text", { x, y: H - 12, "text-anchor": "middle", "font-size": 10.5, fill: "#5a6e91" }, d >= 0 ? `+${d}d` : `${d}d`));
+    svg.appendChild(svgEl("line", { x1: x, y1: pad.t, x2: x, y2: pad.t + plotH, stroke: "rgba(226,172,178,0.10)", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x, y: H - 12, "text-anchor": "middle", "font-size": 10.5, fill: "#9e8884" }, d >= 0 ? `+${d}d` : `${d}d`));
   }
 
   for (let i = 0; i <= 4; i++) {
     const val = minZ + (i / 4) * (maxZ - minZ);
     const y = yScale(val);
-    svg.appendChild(svgEl("line", { x1: pad.l, y1: y, x2: pad.l + plotW, y2: y, stroke: "#e5edf9", "stroke-width": 1 }));
-    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 3.5, "text-anchor": "end", "font-size": 10.5, fill: "#5a6e91" }, val.toFixed(1)));
+    svg.appendChild(svgEl("line", { x1: pad.l, y1: y, x2: pad.l + plotW, y2: y, stroke: "rgba(226,172,178,0.10)", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 3.5, "text-anchor": "end", "font-size": 10.5, fill: "#9e8884" }, val.toFixed(1)));
   }
 
   // Danger zone above threshold
   const yThresh = yScale(thresholdZ);
-  svg.appendChild(svgEl("rect", { x: pad.l, y: pad.t, width: plotW, height: Math.max(0, yThresh - pad.t), fill: "#fee2e2", opacity: 0.35 }));
-  svg.appendChild(svgEl("line", { x1: pad.l, y1: yThresh, x2: pad.l + plotW, y2: yThresh, stroke: "#dc2626", "stroke-dasharray": "5,4", "stroke-width": 1.6 }));
-  svg.appendChild(svgEl("text", { x: pad.l + 6, y: yThresh - 5, "font-size": 10, fill: "#b91c1c", "font-weight": 700 }, `Threshold z = +${thresholdZ.toFixed(2)}`));
+  svg.appendChild(svgEl("rect", { x: pad.l, y: pad.t, width: plotW, height: Math.max(0, yThresh - pad.t), fill: "rgba(155, 39, 57, 0.19)" }));
+  svg.appendChild(svgEl("line", { x1: pad.l, y1: yThresh, x2: pad.l + plotW, y2: yThresh, stroke: "#c94b5b", "stroke-dasharray": "5,4", "stroke-width": 1.6 }));
+  svg.appendChild(svgEl("text", { x: pad.l + 6, y: yThresh - 6, "font-size": 10, fill: "#edb9bf", "font-weight": 700 }, `Threshold z = +${thresholdZ.toFixed(2)}`));
 
   const xZero = xScale(0);
-  svg.appendChild(svgEl("line", { x1: xZero, y1: pad.t, x2: xZero, y2: pad.t + plotH, stroke: "#64748b", "stroke-dasharray": "4,3", "stroke-width": 1.3 }));
+  svg.appendChild(svgEl("line", { x1: xZero, y1: pad.t, x2: xZero, y2: pad.t + plotH, stroke: "rgba(244,236,232,0.42)", "stroke-dasharray": "4,3", "stroke-width": 1.2 }));
 
   if (visiblePts.length > 1) {
     const pathD = visiblePts
       .map((p, i) => `${i === 0 ? "M" : "L"}${xScale(p.day).toFixed(1)},${yScale(p.adaptive_z).toFixed(1)}`)
       .join(" ");
-    svg.appendChild(svgEl("path", { d: pathD, fill: "none", stroke: "#0a1f44", "stroke-width": 2.3 }));
+    svg.appendChild(svgEl("path", { d: pathD, fill: "none", stroke: "#f0e3df", "stroke-width": 2.3 }));
   }
 
-  const lastPt = visiblePts[visiblePts.length - 1];
-  if (lastPt) {
-    svg.appendChild(
-      svgEl("circle", {
-        cx: xScale(lastPt.day),
-        cy: yScale(lastPt.adaptive_z),
-        r: 4.5,
-        fill: lastPt.is_flagged ? "#dc2626" : "#0f766e",
-        stroke: "#ffffff",
-        "stroke-width": 1.5,
-      })
-    );
-  }
+  // Sample interactive nodes along visible trajectory for hover inspection
+  visiblePts.forEach((p, idx) => {
+    const isLast = idx === visiblePts.length - 1;
+    if (isLast || idx % 5 === 0) {
+      const dot = svgEl("circle", {
+        cx: xScale(p.day),
+        cy: yScale(p.adaptive_z),
+        r: isLast ? 5.2 : 2.8,
+        fill: p.is_flagged ? "#d14d5f" : "#6ea88c",
+        stroke: "#f4ece8",
+        "stroke-width": isLast ? 1.5 : 0.7,
+        opacity: isLast ? 1 : 0.85,
+      });
+      bindTooltip(
+        dot,
+        () => `${ev.event_id} • ${formatDay(p.day)}`,
+        () => [
+          ["Adaptive z-Score", `${p.adaptive_z >= 0 ? "+" : ""}${p.adaptive_z.toFixed(3)}`],
+          ["MCIF Raw", p.mcif_score.toFixed(3)],
+          ["Status", p.is_flagged ? "FLAGGED ANOMALY" : "Normal"],
+        ]
+      );
+      svg.appendChild(dot);
+    }
+  });
 
-  svg.appendChild(svgEl("text", { x: 14, y: pad.t + plotH / 2, transform: `rotate(-90 14 ${pad.t + plotH / 2})`, "text-anchor": "middle", "font-size": 10.5, fill: "#334155", "font-weight": 600 }, "Adaptive z-Score"));
+  svg.appendChild(svgEl("text", { x: 14, y: pad.t + plotH / 2, transform: `rotate(-90 14 ${pad.t + plotH / 2})`, "text-anchor": "middle", "font-size": 10.5, fill: "#cbbab5", "font-weight": 600 }, "Adaptive z-Score"));
   wrap.appendChild(svg);
 }
 
@@ -296,7 +706,7 @@ function setupStreamControls() {
 
 /* --------------------------------------------------------------------------
    2. Imbalanced Table & Stress-Test Chart
--------------------------------------------------------------------------- */
+   -------------------------------------------------------------------------- */
 function renderImbalancedTable() {
   const tbody = document.getElementById("imbalanced-table-body");
   tbody.innerHTML = DASHBOARD.model_accuracy.imbalanced_benchmark
@@ -334,8 +744,8 @@ function renderStressChart() {
   }
 
   const W = 520;
-  const H = 230;
-  const pad = { l: 48, r: 22, t: 22, b: 36 };
+  const H = 236;
+  const pad = { l: 48, r: 22, t: 24, b: 36 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
 
@@ -346,18 +756,18 @@ function renderStressChart() {
 
   for (const v of [0.2, 0.4, 0.6, 0.8, 1.0]) {
     const y = yScale(v);
-    svg.appendChild(svgEl("line", { x1: pad.l, y1: y, x2: pad.l + plotW, y2: y, stroke: "#e5edf9", "stroke-width": 1 }));
-    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 3.5, "text-anchor": "end", "font-size": 10.5, fill: "#5a6e91" }, v.toFixed(1)));
+    svg.appendChild(svgEl("line", { x1: pad.l, y1: y, x2: pad.l + plotW, y2: y, stroke: "rgba(226,172,178,0.10)", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 3.5, "text-anchor": "end", "font-size": 10.5, fill: "#9e8884" }, v.toFixed(1)));
   }
 
   levels.forEach((lvl, i) => {
     const x = xScale(i);
-    svg.appendChild(svgEl("text", { x, y: H - 12, "text-anchor": "middle", "font-size": 10, fill: "#475569" }, lvl.replace("_missing", "")));
+    svg.appendChild(svgEl("text", { x, y: H - 12, "text-anchor": "middle", "font-size": 10, fill: "#cbbab5" }, lvl.replace("_missing", "")));
   });
 
   const seriesMeta = [
-    { cls: "SLSN", color: "#1d4ed8" },
-    { cls: "Kilonova", color: "#dc2626" },
+    { cls: "SLSN", color: "#e5d3ce" },
+    { cls: "Kilonova", color: "#c94b5b" },
   ];
 
   for (const { cls, color } of seriesMeta) {
@@ -365,15 +775,23 @@ function renderStressChart() {
     const pathD = vals.map((v, i) => `${i === 0 ? "M" : "L"}${xScale(i).toFixed(1)},${yScale(v).toFixed(1)}`).join(" ");
     svg.appendChild(svgEl("path", { d: pathD, fill: "none", stroke: color, "stroke-width": 2.4 }));
     vals.forEach((v, i) => {
-      svg.appendChild(svgEl("circle", { cx: xScale(i), cy: yScale(v), r: 4, fill: color, stroke: "#ffffff", "stroke-width": 1.3 }));
+      const dot = svgEl("circle", { cx: xScale(i), cy: yScale(v), r: 4.5, fill: color, stroke: "#140a0c", "stroke-width": 1.5 });
+      bindTooltip(
+        dot,
+        () => `${cls} • ${levels[i]}`,
+        () => [
+          ["Best AUROC", v.toFixed(4)],
+          ["Degradation", ACTIVE_STRESS_TYPE.replace("_", " ")],
+        ]
+      );
+      svg.appendChild(dot);
     });
   }
 
-  // Inline legend
-  svg.appendChild(svgEl("circle", { cx: pad.l + 12, cy: 14, r: 4, fill: "#1d4ed8" }));
-  svg.appendChild(svgEl("text", { x: pad.l + 20, y: 17.5, "font-size": 10.5, fill: "#0f1f3d", "font-weight": 600 }, "SLSN (Best AUROC)"));
-  svg.appendChild(svgEl("circle", { cx: pad.l + 150, cy: 14, r: 4, fill: "#dc2626" }));
-  svg.appendChild(svgEl("text", { x: pad.l + 158, y: 17.5, "font-size": 10.5, fill: "#0f1f3d", "font-weight": 600 }, "Kilonova (Best AUROC)"));
+  svg.appendChild(svgEl("circle", { cx: pad.l + 12, cy: 14, r: 4, fill: "#e5d3ce" }));
+  svg.appendChild(svgEl("text", { x: pad.l + 20, y: 17.5, "font-size": 10.5, fill: "#f4ece8", "font-weight": 600 }, "SLSN (Best AUROC)"));
+  svg.appendChild(svgEl("circle", { cx: pad.l + 152, cy: 14, r: 4, fill: "#c94b5b" }));
+  svg.appendChild(svgEl("text", { x: pad.l + 160, y: 17.5, "font-size": 10.5, fill: "#f4ece8", "font-weight": 600 }, "Kilonova (Best AUROC)"));
 
   wrap.appendChild(svg);
 
@@ -387,7 +805,7 @@ function renderStressChart() {
 
 /* --------------------------------------------------------------------------
    3. Algorithm Comparison (Objective 2) & Before/After Ablation (Objective 3)
--------------------------------------------------------------------------- */
+   -------------------------------------------------------------------------- */
 function renderAlgorithmComparison() {
   const rows = DASHBOARD.benchmark;
   if (!rows.length) return;
@@ -401,7 +819,6 @@ function renderAlgorithmComparison() {
       mean14: avg("mcif"),
       survey223: 0.9539,
       wins: wins("MCIF"),
-      color: "#0f766e",
       winner: true,
       note: "Top 14-class mean AUROC; excels on multi-cluster periodic stars (CEP, DSCT, E, RRL).",
     },
@@ -410,7 +827,6 @@ function renderAlgorithmComparison() {
       mean14: avg("mcif_adaptive"),
       survey223: 0.9180,
       wins: wins("MCIF+Adapt"),
-      color: "#1d4ed8",
       winner: false,
       note: "Normalizes scores per class variance; wins Blazar & LPV (0.9840) and lifts subtle CaRTs.",
     },
@@ -419,7 +835,6 @@ function renderAlgorithmComparison() {
       mean14: avg("global_if"),
       survey223: 0.8972,
       wins: wins("Global IF"),
-      color: "#0284c7",
       winner: false,
       note: "Strong on bright/distinct outliers like CV/Nova (0.9521) and YSO (0.8627).",
     },
@@ -428,7 +843,6 @@ function renderAlgorithmComparison() {
       mean14: avg("global_lof"),
       survey223: 0.9594,
       wins: wins("Global LOF"),
-      color: "#d97706",
       winner: false,
       note: "Density-based reachability wins diffuse SLSN (0.6960) & AGN (0.6013) + 223:1 survey.",
     },
@@ -437,52 +851,53 @@ function renderAlgorithmComparison() {
       mean14: avg("mclof"),
       survey223: 0.9594,
       wins: wins("MCLOF"),
-      color: "#6366f1",
       winner: false,
       note: "Matches top 0.9594 AUROC & 92.6% Recall on 223:1 latent space; sensitive to sparse tabular ZTF.",
     },
   ];
 
-  // SVG grouped horizontal bar chart: 14-Class Real Mean AUROC vs 223:1 Survey AUROC
   const wrap = document.getElementById("algo-compare-svg-wrap");
   wrap.innerHTML = "";
   const W = 540;
-  const H = 250;
-  const pad = { l: 122, r: 46, t: 32, b: 30 };
+  const H = 256;
+  const pad = { l: 124, r: 48, t: 32, b: 30 };
   const plotW = W - pad.l - pad.r;
   const rowH = (H - pad.t - pad.b) / algos.length;
-  const xScale = (v) => pad.l + (Math.max(0.4, v) - 0.4) / 0.62 * plotW;
+  const xScale = (v) => pad.l + ((Math.max(0.4, v) - 0.4) / 0.62) * plotW;
 
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
-  svg.appendChild(svgEl("text", { x: pad.l, y: 15, "font-size": 10.5, fill: "#0a1f44", "font-weight": 700 }, "Dark Blue: 14-Class Real ZTF Mean AUROC"));
-  svg.appendChild(svgEl("text", { x: pad.l + 225, y: 15, "font-size": 10.5, fill: "#0284c7", "font-weight": 700 }, "Sky Blue: 223:1 Survey AUROC"));
+  svg.appendChild(svgEl("text", { x: pad.l, y: 15, "font-size": 10.5, fill: "#df8691", "font-weight": 700 }, "Crimson: 14-Class Real ZTF Mean AUROC"));
+  svg.appendChild(svgEl("text", { x: pad.l + 232, y: 15, "font-size": 10.5, fill: "#cfa06c", "font-weight": 700 }, "Gold: 223:1 Survey AUROC"));
 
   for (const tick of [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]) {
     const x = xScale(tick);
-    svg.appendChild(svgEl("line", { x1: x, y1: pad.t, x2: x, y2: H - pad.b, stroke: "#e5edf9", "stroke-width": 1 }));
-    svg.appendChild(svgEl("text", { x, y: H - 10, "text-anchor": "middle", "font-size": 10, fill: "#5a6e91" }, tick.toFixed(1)));
+    svg.appendChild(svgEl("line", { x1: x, y1: pad.t, x2: x, y2: H - pad.b, stroke: "rgba(226,172,178,0.10)", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x, y: H - 10, "text-anchor": "middle", "font-size": 10, fill: "#9e8884" }, tick.toFixed(1)));
   }
 
   algos.forEach((a, i) => {
     const y = pad.t + i * rowH;
-    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 20, "text-anchor": "end", "font-size": 10.5, fill: "#0f1f3d", "font-weight": 600 }, a.name));
+    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 20, "text-anchor": "end", "font-size": 10.5, fill: "#f4ece8", "font-weight": 600 }, a.name));
 
     const w14 = Math.max(4, xScale(a.mean14) - pad.l);
-    svg.appendChild(svgEl("rect", { x: pad.l, y: y + 6, width: w14, height: 10, rx: 3, fill: "#0a1f44" }));
-    svg.appendChild(svgEl("text", { x: pad.l + w14 + 5, y: y + 14.5, "font-size": 9.5, fill: "#0a1f44", "font-weight": 700 }, a.mean14.toFixed(4)));
+    const bar14 = svgEl("rect", { x: pad.l, y: y + 6, width: w14, height: 10, rx: 3, fill: "#b53d4e", class: "svg-interactive-bar" });
+    bindTooltip(bar14, () => a.name, () => [["14-Class Mean AUROC", a.mean14.toFixed(4)], ["223:1 Survey AUROC", a.survey223.toFixed(4)], ["ZTF Class Wins", `${a.wins}`]]);
+    svg.appendChild(bar14);
+    svg.appendChild(svgEl("text", { x: pad.l + w14 + 6, y: y + 14.5, "font-size": 9.5, fill: "#f0d3d7", "font-weight": 700 }, a.mean14.toFixed(4)));
 
     const w223 = Math.max(4, xScale(a.survey223) - pad.l);
-    svg.appendChild(svgEl("rect", { x: pad.l, y: y + 19, width: w223, height: 10, rx: 3, fill: "#0284c7" }));
-    svg.appendChild(svgEl("text", { x: pad.l + w223 + 5, y: y + 27.5, "font-size": 9.5, fill: "#0369a1", "font-weight": 700 }, a.survey223.toFixed(4)));
+    const bar223 = svgEl("rect", { x: pad.l, y: y + 19, width: w223, height: 10, rx: 3, fill: "#cfa06c", class: "svg-interactive-bar" });
+    bindTooltip(bar223, () => a.name, () => [["223:1 Survey AUROC", a.survey223.toFixed(4)], ["14-Class Mean AUROC", a.mean14.toFixed(4)], ["ZTF Class Wins", `${a.wins}`]]);
+    svg.appendChild(bar223);
+    svg.appendChild(svgEl("text", { x: pad.l + w223 + 6, y: y + 27.5, "font-size": 9.5, fill: "#e6c399", "font-weight": 700 }, a.survey223.toFixed(4)));
   });
 
   wrap.appendChild(svg);
 
-  // Summary mini cards
   document.getElementById("algo-cards-grid").innerHTML = algos
     .map(
       (a) => `
-      <div class="algo-mini-card ${a.winner ? "winner-card" : ""}">
+      <div class="algo-mini-card spotlight-surface interactive-target ${a.winner ? "winner-card" : ""}" data-cursor="Compare">
         <div class="algo-mini-top">
           <strong>${a.name}</strong>
           <span class="algo-win-pill">${a.wins} ZTF Wins</span>
@@ -524,22 +939,22 @@ function renderNoiseAblation() {
 
   wrap.innerHTML = "";
   const W = 540;
-  const H = 260;
+  const H = 264;
   const pad = { l: 48, r: 20, t: 32, b: 56 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
-  const yScale = (v) => pad.t + plotH - ((v - 0.15) / 0.90) * plotH;
+  const yScale = (v) => pad.t + plotH - ((v - 0.15) / 0.9) * plotH;
 
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
-  svg.appendChild(svgEl("rect", { x: pad.l, y: 8, width: 10, height: 10, rx: 2, fill: "#94a3b8" }));
-  svg.appendChild(svgEl("text", { x: pad.l + 15, y: 17, "font-size": 10.5, fill: "#475569", "font-weight": 600 }, "Before (Clean-Only GRU)"));
-  svg.appendChild(svgEl("rect", { x: pad.l + 175, y: 8, width: 10, height: 10, rx: 2, fill: "#1d4ed8" }));
-  svg.appendChild(svgEl("text", { x: pad.l + 190, y: 17, "font-size": 10.5, fill: "#0a1f44", "font-weight": 700 }, "After (Noise & Dropout-Augmented GRU)"));
+  svg.appendChild(svgEl("rect", { x: pad.l, y: 8, width: 10, height: 10, rx: 2, fill: "#6a5856" }));
+  svg.appendChild(svgEl("text", { x: pad.l + 15, y: 17, "font-size": 10.5, fill: "#cbbab5", "font-weight": 600 }, "Before (Clean-Only GRU)"));
+  svg.appendChild(svgEl("rect", { x: pad.l + 175, y: 8, width: 10, height: 10, rx: 2, fill: "#b53d4e" }));
+  svg.appendChild(svgEl("text", { x: pad.l + 190, y: 17, "font-size": 10.5, fill: "#f4ece8", "font-weight": 700 }, "After (Noise & Dropout-Augmented GRU)"));
 
   for (const tick of [0.2, 0.4, 0.6, 0.8, 1.0]) {
     const y = yScale(tick);
-    svg.appendChild(svgEl("line", { x1: pad.l, y1: y, x2: pad.l + plotW, y2: y, stroke: "#e5edf9", "stroke-width": 1 }));
-    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 3.5, "text-anchor": "end", "font-size": 10, fill: "#5a6e91" }, tick.toFixed(1)));
+    svg.appendChild(svgEl("line", { x1: pad.l, y1: y, x2: pad.l + plotW, y2: y, stroke: "rgba(226,172,178,0.10)", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 3.5, "text-anchor": "end", "font-size": 10, fill: "#9e8884" }, tick.toFixed(1)));
   }
 
   const slotW = plotW / rows.length;
@@ -559,36 +974,42 @@ function renderNoiseAblation() {
     const yAfter = yScale(r.after_mcif_adaptive);
     const yBase = yScale(0.15);
 
-    svg.appendChild(svgEl("rect", { x: cx - barW - 2, y: yBefore, width: barW, height: Math.max(2, yBase - yBefore), rx: 3, fill: "#94a3b8" }));
-    svg.appendChild(svgEl("rect", { x: cx + 2, y: yAfter, width: barW, height: Math.max(2, yBase - yAfter), rx: 3, fill: "#1d4ed8" }));
+    const b1 = svgEl("rect", { x: cx - barW - 2, y: yBefore, width: barW, height: Math.max(2, yBase - yBefore), rx: 3, fill: "#6a5856", class: "svg-interactive-bar" });
+    const b2 = svgEl("rect", { x: cx + 2, y: yAfter, width: barW, height: Math.max(2, yBase - yAfter), rx: 3, fill: "#b53d4e", class: "svg-interactive-bar" });
+    const liftStr = `${r.delta_mcif_adaptive >= 0 ? "+" : ""}${r.delta_mcif_adaptive.toFixed(4)}`;
 
-    svg.appendChild(svgEl("text", { x: cx - barW / 2 - 2, y: yBefore - 4, "text-anchor": "middle", "font-size": 8.8, fill: "#475569", "font-weight": 600 }, r.before_mcif_adaptive.toFixed(2)));
-    svg.appendChild(svgEl("text", { x: cx + barW / 2 + 2, y: yAfter - 4, "text-anchor": "middle", "font-size": 8.8, fill: "#1d4ed8", "font-weight": 700 }, r.after_mcif_adaptive.toFixed(2)));
+    bindTooltip(b1, () => `${ACTIVE_ABLATION_CLS} • ${r.condition}`, () => [["Before (MCIF+Adapt)", r.before_mcif_adaptive.toFixed(4)], ["After (MCIF+Adapt)", r.after_mcif_adaptive.toFixed(4)], ["Lift", liftStr]]);
+    bindTooltip(b2, () => `${ACTIVE_ABLATION_CLS} • ${r.condition}`, () => [["After (MCIF+Adapt)", r.after_mcif_adaptive.toFixed(4)], ["Before (MCIF+Adapt)", r.before_mcif_adaptive.toFixed(4)], ["Lift", liftStr]]);
 
-    svg.appendChild(svgEl("text", { x: cx, y: H - 24, "text-anchor": "middle", "font-size": 9.5, fill: "#334155", "font-weight": 600 }, shortLabels[r.condition] || r.condition));
+    svg.appendChild(b1);
+    svg.appendChild(b2);
+
+    svg.appendChild(svgEl("text", { x: cx - barW / 2 - 2, y: yBefore - 4, "text-anchor": "middle", "font-size": 8.8, fill: "#9e8884", "font-weight": 600 }, r.before_mcif_adaptive.toFixed(2)));
+    svg.appendChild(svgEl("text", { x: cx + barW / 2 + 2, y: yAfter - 4, "text-anchor": "middle", "font-size": 8.8, fill: "#f0cdd1", "font-weight": 700 }, r.after_mcif_adaptive.toFixed(2)));
+
+    svg.appendChild(svgEl("text", { x: cx, y: H - 24, "text-anchor": "middle", "font-size": 9.5, fill: "#cbbab5", "font-weight": 600 }, shortLabels[r.condition] || r.condition));
   });
 
-  svg.appendChild(svgEl("text", { x: 14, y: pad.t + plotH / 2, transform: `rotate(-90 14 ${pad.t + plotH / 2})`, "text-anchor": "middle", "font-size": 10.5, fill: "#334155", "font-weight": 600 }, "MCIF + Adaptive AUROC"));
+  svg.appendChild(svgEl("text", { x: 14, y: pad.t + plotH / 2, transform: `rotate(-90 14 ${pad.t + plotH / 2})`, "text-anchor": "middle", "font-size": 10.5, fill: "#cbbab5", "font-weight": 600 }, "MCIF + Adaptive AUROC"));
   wrap.appendChild(svg);
 }
 
 /* --------------------------------------------------------------------------
-   4. 14-Class Real ZTF Benchmark Chart & Table
--------------------------------------------------------------------------- */
+   4. 14-Class Real ZTF Benchmark Chart & Table (With Cross-Highlight)
+   -------------------------------------------------------------------------- */
 function renderBenchmarkSection() {
   const rows =
     ACTIVE_BENCH_CAT === "All"
       ? DASHBOARD.benchmark
       : DASHBOARD.benchmark.filter((r) => r.category === ACTIVE_BENCH_CAT);
 
-  // Render Table
   const tbody = document.getElementById("benchmark-table-body");
   tbody.innerHTML = rows
     .map((r) => {
       const top = Math.max(r.global_if, r.global_lof, r.mcif, r.mclof, r.mcif_adaptive);
       const fmt = (val) => (Math.abs(val - top) < 1e-6 ? `<td class="cell-win">${val.toFixed(4)}</td>` : `<td>${val.toFixed(4)}</td>`);
       return `
-        <tr>
+        <tr data-bench-cls="${r.anomaly_class}" data-clickable-row="true" data-cursor="Highlight">
           <td><strong>${r.anomaly_class}</strong></td>
           <td>${r.category}</td>
           ${fmt(r.global_if)}
@@ -602,55 +1023,85 @@ function renderBenchmarkSection() {
     })
     .join("");
 
-  // Render Horizontal Bar Chart (MCIF vs Best Global)
   const wrap = document.getElementById("benchmark-chart-wrap");
   wrap.innerHTML = "";
 
   const W = 540;
   const rowH = 26;
-  const pad = { l: 82, r: 44, t: 28, b: 28 };
+  const pad = { l: 84, r: 44, t: 28, b: 28 };
   const H = pad.t + pad.b + rows.length * rowH;
   const plotW = W - pad.l - pad.r;
-  const xScale = (v) => pad.l + (Math.max(0.3, v) - 0.3) / 0.72 * plotW;
+  const xScale = (v) => pad.l + ((Math.max(0.3, v) - 0.3) / 0.72) * plotW;
 
   const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
-  svg.appendChild(svgEl("text", { x: pad.l, y: 15, "font-size": 10.5, fill: "#1d4ed8", "font-weight": 700 }, "Blue: Best Overall Model AUROC"));
-  svg.appendChild(svgEl("text", { x: pad.l + 210, y: 15, "font-size": 10.5, fill: "#64748b", "font-weight": 600 }, "Gray: Global IF Baseline"));
+  svg.appendChild(svgEl("text", { x: pad.l, y: 15, "font-size": 10.5, fill: "#df8691", "font-weight": 700 }, "Crimson: Best Overall Model AUROC"));
+  svg.appendChild(svgEl("text", { x: pad.l + 218, y: 15, "font-size": 10.5, fill: "#9e8884", "font-weight": 600 }, "Ash: Global IF Baseline"));
 
   for (const tick of [0.4, 0.6, 0.8, 1.0]) {
     const x = xScale(tick);
-    svg.appendChild(svgEl("line", { x1: x, y1: pad.t, x2: x, y2: H - pad.b, stroke: "#e5edf9", "stroke-width": 1 }));
-    svg.appendChild(svgEl("text", { x, y: H - 10, "text-anchor": "middle", "font-size": 10, fill: "#5a6e91" }, tick.toFixed(1)));
+    svg.appendChild(svgEl("line", { x1: x, y1: pad.t, x2: x, y2: H - pad.b, stroke: "rgba(226,172,178,0.10)", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x, y: H - 10, "text-anchor": "middle", "font-size": 10, fill: "#9e8884" }, tick.toFixed(1)));
   }
+
+  const barMap = new Map();
 
   rows.forEach((r, idx) => {
     const y = pad.t + idx * rowH;
-    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 16, "text-anchor": "end", "font-size": 10.5, fill: "#0f1f3d", "font-weight": 600 }, r.anomaly_class));
+    svg.appendChild(svgEl("text", { x: pad.l - 8, y: y + 16, "text-anchor": "end", "font-size": 10.5, fill: "#f4ece8", "font-weight": 600 }, r.anomaly_class));
 
-    // Global IF bar
     const wGif = Math.max(2, xScale(r.global_if) - pad.l);
-    svg.appendChild(svgEl("rect", { x: pad.l, y: y + 13, width: wGif, height: 8, rx: 3, fill: "#94a3b8" }));
+    const barGif = svgEl("rect", { x: pad.l, y: y + 13, width: wGif, height: 8, rx: 3, fill: "#625250", class: "svg-interactive-bar" });
 
-    // Best AUROC bar
     const wBest = Math.max(2, xScale(r.best_auroc) - pad.l);
-    svg.appendChild(svgEl("rect", { x: pad.l, y: y + 4, width: wBest, height: 8, rx: 3, fill: "#1d4ed8" }));
+    const barBest = svgEl("rect", { x: pad.l, y: y + 4, width: wBest, height: 8, rx: 3, fill: "#b53d4e", class: "svg-interactive-bar" });
 
-    svg.appendChild(svgEl("text", { x: pad.l + wBest + 6, y: y + 14, "font-size": 9.8, fill: "#0a1f44", "font-weight": 700 }, r.best_auroc.toFixed(3)));
+    const tipRows = () => [
+      ["Winner", `${r.best_model} (${r.best_auroc.toFixed(4)})`],
+      ["Global IF", r.global_if.toFixed(4)],
+      ["Category", r.category],
+    ];
+    bindTooltip(barBest, () => `${r.anomaly_class} Benchmark`, tipRows);
+    bindTooltip(barGif, () => `${r.anomaly_class} Benchmark`, tipRows);
+
+    svg.appendChild(barGif);
+    svg.appendChild(barBest);
+    svg.appendChild(svgEl("text", { x: pad.l + wBest + 6, y: y + 14, "font-size": 9.8, fill: "#f0d3d7", "font-weight": 700 }, r.best_auroc.toFixed(3)));
+
+    barMap.set(r.anomaly_class, barBest);
+  });
+
+  tbody.querySelectorAll("tr[data-bench-cls]").forEach((tr) => {
+    const cls = tr.dataset.benchCls;
+    tr.addEventListener("mouseenter", () => {
+      tr.classList.add("row-highlighted");
+      const bar = barMap.get(cls);
+      if (bar) bar.setAttribute("fill", "#cfa06c");
+    });
+    tr.addEventListener("mouseleave", () => {
+      tr.classList.remove("row-highlighted");
+      const bar = barMap.get(cls);
+      if (bar) bar.setAttribute("fill", "#b53d4e");
+    });
   });
 
   wrap.appendChild(svg);
 }
 
 /* --------------------------------------------------------------------------
-   4. Figures Gallery & Lightbox
--------------------------------------------------------------------------- */
+   5. Figures Gallery & Lightbox
+   -------------------------------------------------------------------------- */
 function renderFigures() {
   const grid = document.getElementById("figures-grid");
   grid.innerHTML = DASHBOARD.figures
     .map(
       (fig, idx) => `
-      <article class="figure-card" data-idx="${idx}" tabindex="0">
-        <img src="/figures/${fig.filename}" alt="${fig.title}" loading="lazy" />
+      <article class="figure-card spotlight-surface interactive-target" data-idx="${idx}" data-cursor="Zoom" tabindex="0">
+        <div class="figure-thumb-wrap">
+          <div class="figure-thumb-frame">
+            <img src="/figures/${fig.filename}" alt="${fig.title}" loading="lazy" />
+            <span class="figure-inspect-pill">Inspect 300 DPI &#8599;</span>
+          </div>
+        </div>
         <div class="figure-card-body">
           <h3>${fig.title}</h3>
           <p>${fig.caption}</p>
@@ -681,10 +1132,16 @@ function renderFigures() {
     });
   });
 
-  document.getElementById("lightbox-close").addEventListener("click", () => modal.classList.add("hidden"));
-  modal.querySelector(".lightbox-backdrop").addEventListener("click", () => modal.classList.add("hidden"));
+  const closeModal = () => {
+    modal.classList.add("hidden");
+    const ring = document.getElementById("cursor-ring");
+    if (ring) ring.classList.remove("is-clickable", "has-label");
+  };
+
+  document.getElementById("lightbox-close").addEventListener("click", closeModal);
+  modal.querySelector(".lightbox-backdrop").addEventListener("click", closeModal);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") modal.classList.add("hidden");
+    if (e.key === "Escape") closeModal();
   });
 }
 
@@ -718,6 +1175,10 @@ function setupTabs() {
 }
 
 async function init() {
+  initPointerEffects();
+  initGalaxyCanvas();
+  initScrollAndStepUX();
+
   const res = await fetch("/api/dashboard");
   DASHBOARD = await res.json();
 
