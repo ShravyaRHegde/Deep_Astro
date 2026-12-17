@@ -1,6 +1,6 @@
 # Deep_Astro: Project Status & Engineering Log
 
-**Current Release Milestone**: `v0.1-baseline`  
+**Current Status**: Stages 1–6 Integrated on `main` (Baseline tag: `v0.1-baseline`)  
 **Repository**: [https://github.com/ShravyaRHegde/Deep_Astro](https://github.com/ShravyaRHegde/Deep_Astro)  
 **Lead Researcher**: Shravya R Hegde  
 
@@ -8,20 +8,19 @@
 
 ## 1. Executive Summary of Work Completed Till Now
 
-This document provides a complete audit of all engineering and research tasks completed for the foundational baseline (`v0.1-baseline`) of the Deep_Astro project.
+This document provides a complete audit of all engineering and research tasks completed through **Stage 6** of the Deep_Astro project.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │                          DEEP_ASTRO WORK COMPLETED AUDIT                               │
 ├──────────────────────────┬─────────────────────────────┬───────────────────────────────┤
-│ Foundational Layer       │ Data & Preprocessing Layer  │ Modeling & Benchmark Layer    │
+│ Foundational & Data      │ Modeling & Benchmarks       │ Robustness & Visualizations   │
 ├──────────────────────────┼─────────────────────────────┼───────────────────────────────┤
-│ [✓] System Architecture  │ [✓] ZTF Dataset Download    │ [✓] Global Isolation Forest   │
-│ [✓] Corporate-grade Docs │ [✓] Noise Filtering         │ [✓] Multi-Class IF (MCIF)     │
-│ [✓] Memory Safety Rules  │ [✓] Leakage-Free Imputer    │ [✓] Global LOF Density Base   │
-│ [✓] Git Remote & Tags    │ [✓] RobustScaler IQ Bounds  │ [✓] Multi-Class LOF (MCLOF)   │
-│ [✓] Dependency Stack     │ [✓] Stratified 5K Splits    │ [✓] Dynamic Thresholding (Obj1)│
-│                          │ [✓] Parquet/NPZ Formats     │ [✓] 14-Class Real Benchmark   │
+│ [✓] System Architecture  │ [✓] Global Isolation Forest   │ [✓] End-to-End GRU Demo       │
+│ [✓] Memory Safety Rules  │ [✓] Multi-Class IF (MCIF)     │ [✓] Cadence/Noise/z Stress    │
+│ [✓] ZTF Dataset Cleaning │ [✓] Global & MC LOF           │ [✓] Dual-Mode Stress Runner   │
+│ [✓] Leakage-Free Imputer │ [✓] Dynamic Thresholding (Obj1)│ [✓] 300 DPI ROC & Win Plots   │
+│ [✓] RobustScaler & NPZ   │ [✓] 14-Class Real Benchmark   │ [✓] Adaptive & Manifold Plots │
 └──────────────────────────┴─────────────────────────────┴───────────────────────────────┘
 ```
 
@@ -79,22 +78,22 @@ This document provides a complete audit of all engineering and research tasks co
 | | **LPV** | 0.9835 | 0.8988 | 0.9825 | 0.8666 | **0.9840** | **MCIF + Adaptive** |
 | | **RRL** | 0.4594 | 0.4909 | **0.5437** | 0.3696 | 0.5265 | **MCIF** |
 
+### D. End-to-End GRU Demo, Stage 5 Stress Testing & Stage 6 Visualizations
+- **End-to-End GRU Demo ([`experiments/demo_gru.py`](../experiments/demo_gru.py))**:
+  - Demonstrates padded `(N, 656, 4)` multi-passband light curves + `[extinction, redshift]` context through `build_transient_encoder` → 100D latent extraction → `MultiClassIsolationForest` → `ClusterStandardizedScorer`.
+- **Stage 5 Stress Testing (Objective 3)**:
+  - Unified 3D sequential & 2D tabular degradations in [`src/stress_test/degradations.py`](../src/stress_test/degradations.py).
+  - Implemented dual-mode runner [`experiments/run_stress_testing.py`](../experiments/run_stress_testing.py) (`--mode real` for ZTF Parquet, `--mode gru` for Dual-Stream GRU sequential light curves & context).
+  - Verified 26-row degradation sweep saved to [`results/stress_test_degradation.csv`](../results/stress_test_degradation.csv) and documented in [docs/STRESS_TEST_RESULTS.md](STRESS_TEST_RESULTS.md).
+- **Stage 6 Scientific Visualizations**:
+  - Implemented 300 DPI plotting utilities in [`src/visualization/plots.py`](../src/visualization/plots.py) and automated generator [`experiments/generate_figures.py`](../experiments/generate_figures.py).
+  - Produced all 4 figures in `figures/` (`roc_curves_comparison.png`, `model_win_distribution.png`, `adaptive_threshold_lift.png`, `latent_umap_projection.png`) and documented them in [docs/FIGURES_GUIDE.md](FIGURES_GUIDE.md).
+
 ---
 
-## 4. Work Ready for Other Team Members
+## 4. Remaining Open Work (Stages 7–8)
 
-The `main` branch is stable and tagged as `v0.1-baseline`. Collaborators can create new branches to tackle the remaining roadmap:
-
-```bash
-# Workflow for Collaborators
-git checkout main
-git pull origin main
-git checkout -b feature/<collaborator-name>-<task>
-```
-
-### Next Open Tasks:
-1. **Task 1: Cadence & Noise Stress Testing (Objective 3)**:
-   - Use [`src/stress_test/degradations.py`](../src/stress_test/degradations.py) to simulate 20%, 40%, 60%, 80% cadence dropouts and photometric noise scaling.
-   - Plot the AUROC degradation curve across models.
-2. **Task 2: Plot Generation & Presentation Figures**:
-   - Generate ROC curves, AUCPR curves, and comparison bar charts comparing MCIF vs LOF vs Global IF for presentation slides.
+1. **Stage 7: Real-Time Alert Stream & Pre-Trained GRU Pipeline**
+   - Build `src/streaming/alert_stream.py` and `experiments/run_realtime_stream.py` to track anomaly scores across `-30` to `+70` days relative to trigger using pre-trained `astromcad` / GRU weights.
+2. **Stage 8: Capstone Report, Presentation Deck & Final Release**
+   - Consolidate all empirical results, figures, and conclusions into `report/Deep_Astro_Final_Report.md` and `report/presentation_slides.md` for `v1.0-final`.

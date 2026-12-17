@@ -8,21 +8,21 @@
 
 ---
 
-## 📌 Project Status: Foundational Base Platform Complete (v0.1-baseline)
+## 📌 Project Status: Stages 1–6 Complete (`main`)
 
 | Milestone Stage | Component / Task | Status | Output / Documentation |
 | :--- | :--- | :---: | :--- |
 | **Stage 1: Architecture & Design** | System Flowchart & Mathematical Formulations | **Done** | [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) |
-| **Stage 2: Environment Setup** | Core ML, TensorFlow, Keras, Astropy & Astromcad | **Done** | `requirements.txt` |
+| **Stage 2: Environment Setup** | Core ML, TensorFlow, Keras, Astropy, Astromcad & UMAP | **Done** | `requirements.txt` |
 | **Stage 3: Data Strategy & Safety** | Memory Safety, Subsampling & Dimensionality Rules | **Done** | [docs/DATA_STRATEGY.md](docs/DATA_STRATEGY.md), [docs/DATASET_SPLIT_GUIDE.md](docs/DATASET_SPLIT_GUIDE.md) |
-| **Stage 4: Dataset Ingestion** | Real ZTF ALeRCE (93,171 Train / 22,978 Test Transients) | **Done** | `src/data_cleaning.py`, `data/processed/` |
-| **Stage 5: Data Cleaning** | Filter `Periodic-Other`, Median Imputation, RobustScaler | **Done** | `clean_train.parquet`, `clean_test.parquet` |
-| **Stage 6: Anomaly Algorithms** | Global IF, MCIF, Global LOF, Multi-Class LOF (MCLOF) | **Done** | `src/anomaly/detectors.py` |
-| **Stage 7: Dynamic Thresholding** | Cluster-Standardization & Quantile Normalization | **Done** | `src/thresholding/adaptive.py` (Objective 1) |
-| **Stage 8: Empirical Benchmark** | Full 14-Class Real-Data One-vs-Rest Evaluation | **Done** | `results/benchmark_all_14_classes.csv`, [docs/BENCHMARK_RESULTS.md](docs/BENCHMARK_RESULTS.md) |
-| **Stage 9: Observational Stress Test** | Missing Cadence, Photometric Noise & Redshift Degradation | Ready for Team | `src/stress_test/degradations.py` (Objective 3) |
+| **Stage 4: Dataset Ingestion & Cleaning** | Real ZTF ALeRCE (`92,311` Train / `22,978` Test Clean Objects) | **Done** | `src/data_cleaning.py`, `data/processed/dataset_summary.json` |
+| **Stage 5: Anomaly Algorithms & Thresholding** | Global IF, MCIF, Global LOF, MCLOF + Adaptive Scoring | **Done** | `src/anomaly/detectors.py`, `src/thresholding/adaptive.py` |
+| **Stage 6: Empirical Benchmark & GRU Demo** | 14-Class ZTF Benchmark + End-to-End GRU + MCIF Demo | **Done** | `results/benchmark_all_14_classes.csv`, `experiments/demo_gru.py`, [docs/BENCHMARK_RESULTS.md](docs/BENCHMARK_RESULTS.md) |
+| **Stage 7: Observational Stress Testing** | Cadence Dropout (`20–80%`), Photometric Noise (`x1.5–x3.0`), Redshift Degradation | **Done** | `src/stress_test/degradations.py`, `experiments/run_stress_testing.py`, `results/stress_test_degradation.csv`, [docs/STRESS_TEST_RESULTS.md](docs/STRESS_TEST_RESULTS.md) |
+| **Stage 8: Scientific Visualizations** | 300 DPI ROC, 14-Class Win Distribution, Adaptive Lift & 2D Manifold Plots | **Done** | `src/visualization/plots.py`, `experiments/generate_figures.py`, `figures/`, [docs/FIGURES_GUIDE.md](docs/FIGURES_GUIDE.md) |
+| **Next: Alert Streaming & Final Report** | Real-Time `-30` to `+70`d GRU Stream & Capstone Report | Pending | See [STAGES.md](STAGES.md) (Stages 7–8) |
 
-> 📋 **Collaborator Roadmap & Stage Breakdown**: See [STAGES.md](STAGES.md) for the multi-stage implementation plan, collaborator branch assignments, and integration guide.
+> 📋 **Detailed Roadmap & Status Log**: See [STAGES.md](STAGES.md) and [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the full stage breakdown and verification audit.
 
 ---
 
@@ -138,41 +138,66 @@ For a complete breakdown of compute scaling and proofs, see [docs/DATA_STRATEGY.
 
 ```text
 Deep_Astro/
-├── .gitignore                      # Python and data artifact exclusion rules
-├── LICENSE                         # MIT Open Source License
-├── README.md                       # Corporate / Academic project overview
-├── requirements.txt                # Pinned production dependencies
+├── .gitignore                          # Python and data artifact exclusion rules
+├── README.md                           # Project overview and quickstart
+├── STAGES.md                           # Multi-stage WBS & integration roadmap
+├── requirements.txt                    # Production dependencies
 │
-├── docs/                           # Comprehensive Engineering Documentation
-│   ├── ARCHITECTURE.md             # In-depth architectural & mathematical specification
-│   ├── EXPERIMENT_DESIGN.md        # Experimental protocols for the 3 objectives
-│   ├── DATA_STRATEGY.md            # Data subsampling, memory safety & accuracy proofs
-│   └── API_REFERENCE.md            # Modular Python API documentation
+├── docs/                               # Engineering & Experimental Documentation
+│   ├── ARCHITECTURE.md                 # Mathematical formulation specification
+│   ├── SYSTEM_ARCHITECTURE.md          # End-to-end 6-layer system & dataflow guide
+│   ├── EXPERIMENT_DESIGN.md            # Experimental protocols for the 3 objectives
+│   ├── DATA_STRATEGY.md                # Data subsampling, memory safety & accuracy proofs
+│   ├── DATASET_SPLIT_GUIDE.md          # Identical test-set splitting protocol
+│   ├── BENCHMARK_RESULTS.md            # Full 14-class ZTF real-data evaluation
+│   ├── STRESS_TEST_RESULTS.md          # Stage 5 cadence, noise & redshift results
+│   ├── FIGURES_GUIDE.md                # Stage 6 figure interpretations & usage
+│   └── PROJECT_STATUS.md               # Engineering status & completion audit
 │
-├── src/                            # Modular Source Code Package
+├── src/                                # Modular Source Code Package
 │   ├── __init__.py
+│   ├── data_cleaning.py                # ZTF dataset filtering, imputation & scaling
 │   ├── models/
 │   │   ├── __init__.py
-│   │   └── encoder.py              # GRU Classifier & Latent Feature Extractor
+│   │   └── encoder.py                  # Dual-Stream GRU Classifier & Latent Extractor
 │   ├── anomaly/
 │   │   ├── __init__.py
-│   │   └── detectors.py            # MCIF, Global IF, Global LOF, and MCLOF
+│   │   └── detectors.py                # MCIF, Global IF, Global LOF, and MCLOF
 │   ├── thresholding/
 │   │   ├── __init__.py
-│   │   └── adaptive.py             # Class-dependent & quantile-based thresholding
+│   │   └── adaptive.py                 # Class-dependent & quantile-based thresholding
 │   ├── stress_test/
 │   │   ├── __init__.py
-│   │   └── degradations.py         # Cadence drop, noise injection & redshift masker
+│   │   └── degradations.py             # 3D sequence & 2D tabular stress simulators
+│   ├── visualization/
+│   │   ├── __init__.py
+│   │   └── plots.py                    # 300 DPI publication plotting utilities
 │   └── evaluation/
 │       ├── __init__.py
-│       └── metrics.py              # AUROC, AUCPR, Recall @ Top-K budget
+│       └── metrics.py                  # AUROC, AUCPR, Recall @ Top-K budget
 │
-├── experiments/                    # Reproducible Experiment Runners
-│   ├── run_benchmark.py            # Multi-algorithm comparison & dynamic thresholding
-│   └── run_stress_test.py          # Missing cadence & noise degradation suite
+├── experiments/                        # Reproducible Experiment Runners
+│   ├── run_benchmark.py                # Synthetic latent space benchmark
+│   ├── real_data_benchmark.py          # Full 14-class ZTF real-data benchmark
+│   ├── demo_gru.py                     # End-to-end Dual-Stream GRU + MCIF + Adaptive demo
+│   ├── run_stress_testing.py           # Stage 5 observational stress-testing suite
+│   └── generate_figures.py             # Stage 6 publication figure generator
 │
-└── data/                           # Data directory
-    └── README.md                   # Instructions for acquiring ZTF & PLAsTiCC datasets
+├── results/                            # Benchmark & Stress-Test CSV Outputs
+│   ├── benchmark_all_14_classes.csv
+│   ├── benchmark_transient.csv
+│   └── stress_test_degradation.csv
+│
+├── figures/                            # Generated 300 DPI Publication Figures
+│   ├── roc_curves_comparison.png
+│   ├── model_win_distribution.png
+│   ├── adaptive_threshold_lift.png
+│   └── latent_umap_projection.png
+│
+└── data/                               # Data directory
+    ├── README.md                       # Dataset setup guidelines
+    └── processed/
+        └── dataset_summary.json        # Processed ZTF feature & class metadata
 ```
 
 ---
@@ -212,6 +237,24 @@ Execute the one-vs-rest evaluation across all 14 transient, stochastic, and peri
 ```bash
 python experiments/real_data_benchmark.py
 ```
+
+#### C. End-to-End Dual-Stream GRU + MCIF + Adaptive Demo:
+```bash
+python experiments/demo_gru.py
+```
+
+#### D. Stage 5 Observational Stress-Testing Suite (Objective 3):
+Runs in `--mode real` when `data/processed/clean_train.parquet` and `clean_test.parquet` are present, or `--mode gru` on the Dual-Stream GRU sequential light-curve pipeline:
+```bash
+python experiments/run_stress_testing.py
+```
+Outputs saved to `results/stress_test_degradation.csv` and analyzed in [docs/STRESS_TEST_RESULTS.md](docs/STRESS_TEST_RESULTS.md).
+
+#### E. Stage 6 Publication Figure Suite:
+```bash
+python experiments/generate_figures.py
+```
+Generates 300 DPI figures in `figures/` (`roc_curves_comparison.png`, `model_win_distribution.png`, `adaptive_threshold_lift.png`, `latent_umap_projection.png`) documented in [docs/FIGURES_GUIDE.md](docs/FIGURES_GUIDE.md).
 
 #### Real-Data Benchmark Output (Mean AUROC Across All 14 Classes):
 ```text
