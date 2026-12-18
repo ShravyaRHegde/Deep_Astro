@@ -141,39 +141,6 @@
           </div>
         </div>
 
-        <!-- Orbital 4-Step Pipeline -->
-        <div class="pipeline-showcase reveal-item">
-          <div class="section-head-inline">
-            <h2>How DeepAstro Works <em>(4 Simple Steps)</em></h2>
-            <span class="muted-tag">Why standard classifiers fail vs. our open-world approach</span>
-          </div>
-          <div class="pipeline-steps">
-            <div class="step-box glass-plate spotlight-surface interactive-target" tabindex="0" data-step="0" data-cursor="Step 01">
-              <span class="step-watermark" aria-hidden="true">01</span>
-              <div class="step-num">STAGE 01</div>
-              <h3>Observe Brightness</h3>
-              <p>Telescopes capture brightness (<em>flux</em>), uncertainty, time, and filter color (<em>g</em> / <em>r</em> bands) plus host redshift.</p>
-            </div>
-            <div class="step-box glass-plate spotlight-surface interactive-target" tabindex="0" data-step="1" data-cursor="Step 02">
-              <span class="step-watermark" aria-hidden="true">02</span>
-              <div class="step-num">STAGE 02</div>
-              <h3>Compress with GRU</h3>
-              <p>A Dual-Stream GRU network summarizes up to 656 epochs into a compact <strong>100-number</strong> latent profile.</p>
-            </div>
-            <div class="step-box glass-plate spotlight-surface interactive-target" tabindex="0" data-step="2" data-cursor="Step 03">
-              <span class="step-watermark" aria-hidden="true">03</span>
-              <div class="step-num">STAGE 03</div>
-              <h3>Check Known Classes</h3>
-              <p>Separate Isolation Forest &amp; density boundaries test whether the object fits <em>any</em> normal class.</p>
-            </div>
-            <div class="step-box glass-plate spotlight-surface interactive-target" tabindex="0" data-step="3" data-cursor="Step 04">
-              <span class="step-watermark" aria-hidden="true">04</span>
-              <div class="step-num">STAGE 04</div>
-              <h3>Adaptive Alert Queue</h3>
-              <p>Scores are standardized per class cluster so subtle anomalies like CaRTs surface for follow-up.</p>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -307,98 +274,6 @@
             <div id="per-class-svg-wrap" class="svg-wrap"></div>
           </div>
         </div>
-
-        <!-- FEATURES 3 & 4: LIVE ML WORKBENCH (CUSTOM TRANSIENT + SURVEY TRIAGE FEED) -->
-        <div class="live-workbench-grid">
-          <!-- FEATURE 3: LIVE CUSTOM TRANSIENT GENERATOR & CSV UPLOAD -->
-          <div class="card glass-plate spotlight-surface reveal-item">
-            <div class="card-head-flex">
-              <div>
-                <h3>Custom Transient Generator &amp; CSV Scorer</h3>
-                <p class="card-sub">Synthesize an arbitrary light curve or upload <code>day,flux,err,band</code> rows and score live with <code>HostClassifier.h5</code> + MCIF.</p>
-              </div>
-              <button id="score-custom-btn" class="btn btn-primary btn-sm interactive-target" data-cursor="Score" type="button">Score with Live GRU</button>
-            </div>
-
-            <div class="custom-sliders-grid">
-              <div class="whatif-control">
-                <div class="slider-top"><label for="custom-peak-flux">Peak Brightness</label><strong id="custom-peak-flux-val">4.5</strong></div>
-                <input id="custom-peak-flux" type="range" min="0.5" max="9.0" step="0.2" value="4.5" />
-              </div>
-              <div class="whatif-control">
-                <div class="slider-top"><label for="custom-peak-day">Peak Day</label><strong id="custom-peak-day-val">+4d</strong></div>
-                <input id="custom-peak-day" type="range" min="-5" max="35" step="1" value="4" />
-              </div>
-              <div class="whatif-control">
-                <div class="slider-top"><label for="custom-rise">Rise Width</label><strong id="custom-rise-val">2.0d</strong></div>
-                <input id="custom-rise" type="range" min="1.0" max="15.0" step="0.5" value="2.0" />
-              </div>
-              <div class="whatif-control">
-                <div class="slider-top"><label for="custom-fade">Fade Width</label><strong id="custom-fade-val">5.0d</strong></div>
-                <input id="custom-fade" type="range" min="2.0" max="25.0" step="0.5" value="5.0" />
-              </div>
-              <div class="whatif-control">
-                <div class="slider-top"><label for="custom-z">Redshift (z)</label><strong id="custom-z-val">0.04</strong></div>
-                <input id="custom-z" type="range" min="0.00" max="0.90" step="0.02" value="0.04" />
-              </div>
-              <div class="whatif-control csv-upload-box">
-                <label for="custom-csv-input">Or Upload CSV (day,flux,err,band)</label>
-                <div class="csv-btn-row">
-                  <input id="custom-csv-input" type="file" accept=".csv,.txt" />
-                  <button id="clear-csv-btn" class="btn btn-secondary btn-sm" type="button">Use Sliders</button>
-                </div>
-              </div>
-            </div>
-
-            <div id="custom-result-box" class="custom-result-box">
-              <span class="muted-small">Adjust sliders or upload a CSV, then click <strong>Score with Live GRU</strong>.</span>
-            </div>
-            <div id="custom-lc-svg-wrap" class="svg-wrap"></div>
-          </div>
-
-          <!-- FEATURE 4: REAL-TIME SURVEY ALERT TRIAGE FEED -->
-          <div class="card glass-plate spotlight-surface reveal-item">
-            <div class="card-head-flex">
-              <div>
-                <h3>Live Survey Alert Triage Feed</h3>
-                <p class="card-sub">Simulates incoming ZTF/LSST alerts scored live and auto-ranked into a follow-up queue.</p>
-              </div>
-              <div class="pill-group">
-                <select id="triage-variant-select" class="compact-select">
-                  <option value="clean">Clean GRU</option>
-                  <option value="augmented">Augmented GRU</option>
-                </select>
-                <button id="triage-start-btn" class="btn btn-primary btn-sm interactive-target" data-cursor="Stream" type="button">Start Live Stream</button>
-                <button id="triage-clear-btn" class="btn btn-secondary btn-sm" type="button">Clear</button>
-              </div>
-            </div>
-
-            <div id="triage-stats" class="triage-stats-row">
-              <div><span class="mini-num" id="triage-total">0</span><span class="mini-lbl">Alerts Scanned</span></div>
-              <div><span class="mini-num" id="triage-flagged">0</span><span class="mini-lbl">Flagged Follow-Up</span></div>
-              <div><span class="mini-num" id="triage-true-recall">--</span><span class="mini-lbl">Rare Anomaly Recall</span></div>
-            </div>
-
-            <div class="table-scroll triage-table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Rank</th>
-                    <th>Alert ID</th>
-                    <th>Phase</th>
-                    <th>Closest Class</th>
-                    <th>Adaptive z</th>
-                    <th>Priority</th>
-                    <th>True Type</th>
-                  </tr>
-                </thead>
-                <tbody id="triage-table-body">
-                  <tr><td colspan="7" class="muted-small">Press <strong>Start Live Stream</strong> to ingest and score alerts in real time.</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -456,7 +331,7 @@
 
           <div class="card glass-plate spotlight-surface reveal-item">
             <h3>2. Top Astrophysical Feature Drivers (186 ZTF Features)</h3>
-            <p class="card-sub">Verified impact across our 14-class benchmark and Stage 5 stress tests:</p>
+            <p class="card-sub">Verified impact across our 14-class benchmark and observational stress tests:</p>
             <div class="feature-bars">
               <div class="fbar-row">
                 <div class="fbar-top">
@@ -464,7 +339,7 @@
                   <span class="impact-tag impact-high">Critical Impact</span>
                 </div>
                 <div class="fbar-track"><div class="fbar-fill" style="width: 94%;"></div></div>
-                <p>Stage 5 stress testing showed 40&ndash;60% cadence loss drops SLSN AUROC from <strong>0.992 &rarr; 0.347</strong>, proving early cadence is the #1 driver.</p>
+                <p>Observational stress testing showed 40&ndash;60% cadence loss drops SLSN AUROC from <strong>0.992 &rarr; 0.347</strong>, proving early cadence is the #1 driver.</p>
               </div>
 
               <div class="fbar-row">
@@ -554,7 +429,7 @@
           <div class="card glass-plate spotlight-surface reveal-item">
             <div class="card-head-flex">
               <div>
-                <h3>Observational Stress-Test Results (Stage 5)</h3>
+                <h3>Observational Stress-Test Results</h3>
                 <p class="card-sub">AUROC stability under real telescope degradations:</p>
               </div>
               <div class="pill-group" id="stress-tabs">
@@ -665,7 +540,7 @@
             <h2>Publication Figures <em>(300 DPI)</em></h2>
           </div>
           <p class="section-desc">
-            Click any figure generated by Stage 6 and Stage 7 to inspect it in full detail.
+            Click any figure from our evaluation and real-time streaming runs to inspect it in full detail.
           </p>
         </div>
 

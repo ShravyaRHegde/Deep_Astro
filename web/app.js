@@ -875,6 +875,8 @@ function setupWhatIfSandbox() {
 }
 
 function setupCustomTransientPanel() {
+  const peakEl = document.getElementById("custom-peak-flux");
+  if (!peakEl) return;
   const bindSlider = (id, fmt) => {
     const el = document.getElementById(id);
     const lbl = document.getElementById(`${id}-val`);
@@ -1056,6 +1058,7 @@ async function fetchTriageTick() {
 function setupTriageFeed() {
   const startBtn = document.getElementById("triage-start-btn");
   const clearBtn = document.getElementById("triage-clear-btn");
+  if (!startBtn || !clearBtn) return;
 
   startBtn.addEventListener("click", () => {
     if (TRIAGE_TIMER) {
