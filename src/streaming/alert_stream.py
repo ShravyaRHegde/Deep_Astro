@@ -1,8 +1,8 @@
-"""Real-Time Alert Stream Simulator & Sequential GRU Pipeline (Stage 7).
+"""Real-time alert stream simulator and sequential GRU pipeline.
 
-Simulates real-time telescope alert streams from -30 to +70 days relative to trigger,
-extracting 100D latent vectors incrementally as observations arrive and tracking
-MCIF + Adaptive anomaly trajectories A(z_s, t) over time.
+Streams observations day by day from -30 to +70 days relative to trigger,
+extracts 100D latent vectors incrementally, and computes MCIF + Adaptive
+anomaly trajectories A(z_s, t).
 """
 
 from __future__ import annotations

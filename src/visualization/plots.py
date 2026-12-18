@@ -282,8 +282,8 @@ def plot_model_win_distribution(
     ax_means.invert_yaxis()
 
     fig.suptitle(
-        "Deep_Astro Comprehensive 14-Class Real Data Benchmark (ZTF ALeRCE Light Curves)\n"
-        "Multi-Class Isolation Forest vs. Baseline Density & Dynamic Thresholding Engines",
+        "Deep_Astro 14-Class Real Data Benchmark (ZTF ALeRCE Light Curves)\n"
+        "Multi-Class Isolation Forest vs. Baseline Density & Adaptive Thresholding",
         fontsize=13.5,
         fontweight="bold",
         y=0.98,
@@ -562,7 +562,7 @@ def plot_latent_umap_projection(
 
 
 # -----------------------------------------------------------------------------
-# 5. Real-Time Streaming Anomaly Trajectories (Stage 7)
+# 5. Real-Time Streaming Anomaly Trajectories
 # -----------------------------------------------------------------------------
 def plot_realtime_trajectories(
     traj_df: pd.DataFrame,

@@ -1,43 +1,35 @@
-# Experimental Design & Evaluation Protocol
+# Experiment Plan & Evaluation Metrics
 
-## 1. Goals
+## 1. Questions We Test
 
-The experiments test three main questions:
-1. **Adaptive Thresholding**: Does normalizing anomaly scores per class cluster recover subtle rare transients without flooding normal classes with false alarms?
-2. **Detector Comparison**: On the exact same splits and features, how does MCIF compare against Global Isolation Forest, Global LOF, and Multi-Class LOF (MCLOF)?
-3. **Observational Robustness**: How quickly does accuracy drop under missing cadences, added flux noise, or missing host redshifts, and does training with simulated degradations recover it?
-
----
-
-## 2. Benchmark Evaluation Protocol
-
-### Realistic Population Sampling
-In natural sky surveys, anomalous events are extremely rare compared to standard transients. The evaluation protocol mimics natural frequencies:
-- **Common In-Distribution Transients**: 12,040 objects (SNIa, SNII, SLSN-I, AGN, etc.)
-- **Anomalous Out-of-Distribution Transients**: 54 objects (Kilonovae, PISN, ILOT, CaRT, uLens)
-- **Class Ratio**: ~220 : 1
-- **Cross-Validation**: 50 independent stratified evaluation splits to compute mean and standard deviation of recovery rates.
-
-### Primary Metrics
-- **AUROC**: Measures overall class separability across all possible decision boundaries.
-- **AUCPR**: Evaluates positive prediction purity under extreme class imbalance.
-- **Recall @ Top-2000 Follow-Up**: The percentage of true anomalies detected when following up the top 2000 highest-ranked candidates (~15% of all alerts), mimicking telescope scheduling constraints.
-- **Per-Class Anomaly Recall**: Breakdown across distinct anomaly categories, with specific focus on subtle events (e.g., CaRT).
+1. **Adaptive Thresholding**: Does standardizing anomaly scores per class cluster catch faint/subtle anomalies like CaRTs without flooding normal supernovae with false alerts?
+2. **Detector Choice**: On identical train/val/test splits, where does MCIF beat Global IF, Global LOF, and Multi-Class LOF (MCLOF), and where do density methods win?
+3. **Noisy & Incomplete Observations**: How fast does AUROC fall when nights drop out, flux noise rises, or host redshift goes missing—and can training the GRU with simulated noise recover it?
 
 ---
 
-## 3. Robustness Stress-Testing Suite
+## 2. Survey-Realistic Imbalance Setup
 
-### 1. Cadence Dropouts
-Simulates missing observations caused by telescope downtime, weather, and lunar cycles:
-- Random dropout fractions: $20\%$, $40\%$, $60\%$, and $80\%$ of measured epochs removed.
+Real sky surveys see hundreds of ordinary transients for every genuinely rare explosion:
+- **Common classes**: 12,040 events (`SNIa`, `SNII`, `SLSN-I`, `AGN`, etc.)
+- **Rare anomalies**: 54 events (`Kilonova`, `PISN`, `ILOT`, `CaRT`, `uLens-BSR`)
+- **Imbalance ratio**: ~223:1
+- **Repeated folds**: Metrics are checked across stratified splits to verify stability.
 
-### 2. Photometric Noise Escalation
-Simulates poor atmospheric seeing or faint detections near survey limiting magnitude:
-$$f_{\text{perturbed}} = f + \mathcal{N}(0, \alpha \cdot \epsilon) \quad \text{for } \alpha \in \{1.0, 1.5, 2.0, 3.0\}$$
+### Metrics Tracked
+- **AUROC**: Separability across all score thresholds.
+- **AUCPR**: Precision-recall area under heavy class imbalance.
+- **Recall @ Top-2000**: Fraction of real anomalies recovered if astronomers only have telescope time to follow up the top 2,000 alerts.
+- **Per-Class Recall**: Separate breakdown for subtle classes like CaRTs.
 
-### 3. Redshift Degradation
-Evaluates performance when spectroscopic host redshift is unavailable:
-- Mode 1: Exact spectroscopic host redshift ($z_{\text{spec}}$)
-- Mode 2: Photometric redshift with uncertainty ($\sigma_z = 0.05(1+z)$)
-- Mode 3: No redshift information available
+---
+
+## 3. Stress Tests (`src/stress_test/degradations.py`)
+
+1. **Cadence Dropout**: Randomly removes `20%`, `40%`, `60%`, and `80%` of observation nights to mimic clouds, lunar gaps, or telescope downtime.
+2. **Photometric Noise**: Adds scaled Gaussian error to fluxes:
+   $$f_{\text{perturbed}} = f + \mathcal{N}(0, \alpha \cdot \epsilon) \quad \text{for } \alpha \in \{1.0, 1.5, 2.0, 3.0\}$$
+3. **Redshift Degradation**:
+   - Exact spectroscopic host redshift ($z_{\text{spec}}$)
+   - Noisy photometric redshift ($\sigma_z = 0.05(1+z)$)
+   - Missing redshift ($25\%$–$100\%$ zeroed out)

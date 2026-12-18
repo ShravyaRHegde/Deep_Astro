@@ -1,25 +1,22 @@
-# Data Directory Guide
+# Data Folder Notes
 
-This folder manages astronomical datasets used in the Deep_Astro pipeline.
+This directory holds the datasets used by Deep_Astro.
 
-## 1. Directory Structure
+## Directory Layout
 
 ```text
 data/
-├── README.md               # Data setup and acquisition guidelines
-├── raw/                    # Raw simulation light-curve files (.csv / .tar.gz)
-├── processed/              # Formatted numpy time series arrays (X_data, y_data)
-└── latent/                 # Pre-computed 100D embeddings for fast benchmarking
+├── README.md               # Notes on dataset layout and sources
+├── raw/                    # Raw light-curve downloads (.csv / .tar.gz)
+├── processed/              # Cleaned Parquet / NPZ files and dataset_summary.json
+└── latent/                 # Cached 100D embeddings for quick re-runs
 ```
 
-## 2. Dataset Sources
+## Sources
 
-1. **ZTF / PLAsTiCC Simulations**:
-   - Simulated Zwicky Transient Facility light curves matching the observing logs of the ZTF survey.
-   - 17 total classes: 12 common classes used for training, 5 rare anomalous classes reserved exclusively for evaluation.
-2. **Tabular Feature Baseline**:
-   - Tabular light-curve features extracted from transient archives, used for rapid model comparison without running sequential deep neural networks.
+1. **ZTF ALeRCE Benchmark**: Real Zwicky Transient Facility features and labels across 14 transient, stochastic, and periodic classes (cleaned into `clean_train.parquet` and `clean_test.parquet`).
+2. **PLAsTiCC / Sequential Simulations**: Multi-passband light curves covering 12 common classes and 5 unseen rare anomaly classes (`KN`, `PISN`, `ILOT`, `uLens-BSR`, `CaRT`) for sequential GRU and streaming experiments.
 
-## 3. Storage & Memory Note
+## Git Ignore Rules
 
-Large data files (`.csv`, `.h5`, `.tar.gz`) are excluded from Git tracking via `.gitignore`. Store raw light curve dumps locally in `data/raw/`.
+Large data files (`.csv`, `.h5`, `.tar.gz`, `.parquet`, `.npz`) are ignored in `.gitignore` so the repository stays small. Keep `dataset_summary.json` tracked for reference.

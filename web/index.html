@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeepAstro — Real-Time Astronomical Anomaly Detection</title>
+  <title>DeepAstro | Real-Time Transient Anomaly Detection</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -58,19 +58,19 @@
               <span class="eyebrow">Time-Domain Astrophysics &amp; Machine Learning</span>
               <span class="observatory-badge">
                 <span class="pulse-dot" aria-hidden="true"></span>
-                Open-World Latent Manifold
+                Live GRU + MCIF Scorer
               </span>
             </div>
 
             <h1 class="hero-title">
               <span class="hero-title-main">DeepAstro</span>
-              <span class="hero-title-poetic"><em>Spotting rare cosmic explosions</em> in real time.</span>
+              <span class="hero-title-poetic"><em>Finding rare sky transients</em> before they fade.</span>
             </h1>
 
             <p class="hero-subtitle">
-              Most sky-survey classifiers force every new explosion into a known textbook label.
-              DeepAstro checks each light curve against separate normality boundaries for every
-              known transient class so rare events stand out early enough for telescope follow-up.
+              Most survey classifiers force every new explosion into a known label. DeepAstro
+              checks each light curve against separate boundaries for every known class so rare
+              events stand out early enough for follow-up telescopes.
             </p>
 
             <div class="hero-actions">
@@ -93,13 +93,13 @@
               <div class="lens-core"></div>
             </div>
             <div class="lens-meta-top">
-              <span class="lens-tag">LIVE ARCHIVE TELEMETRY</span>
-              <span class="lens-coord">RA 14h 19m &bull; DEC +52&deg;</span>
+              <span class="lens-tag">MODEL SNAPSHOT</span>
+              <span class="lens-coord">ZTF g &amp; r Bands &bull; GRU + MCIF</span>
             </div>
             <div class="lens-readout">
               <div class="lens-stat">
                 <span class="lens-stat-val">100D</span>
-                <span class="lens-stat-lbl">Latent Profile</span>
+                <span class="lens-stat-lbl">Embedding Size</span>
               </div>
               <div class="lens-stat">
                 <span class="lens-stat-val">z +1.78</span>
@@ -211,8 +211,8 @@
           <div class="whatif-sandbox">
             <div class="whatif-head">
               <div>
-                <h3>Live &ldquo;What-If&rdquo; Observational Stress &amp; Threshold Sandbox</h3>
-                <p class="muted-small">Perturbs the selected object on the server using <code>degradations.py</code> and recomputes GRU + MCIF scores live.</p>
+                <h3>Live Stress &amp; Threshold Test</h3>
+                <p class="muted-small">Drops nights, adds flux noise, or hides redshift on the server and re-runs GRU + MCIF live.</p>
               </div>
               <div class="whatif-head-right">
                 <span id="live-engine-pill" class="live-pill warming">Warming Live GRU...</span>
@@ -268,8 +268,8 @@
           <!-- FEATURE 2: LIVE PER-CLASS SIMILARITY BREAKDOWN -->
           <div id="per-class-panel" class="per-class-panel">
             <div class="chart-title-row">
-              <h3>Per-Class Similarity Breakdown &mdash; &ldquo;Why Was It Flagged?&rdquo; <span id="per-class-day-tag" class="muted-small"></span></h3>
-              <span id="per-class-summary" class="muted-small">Run live simulation or scrub epoch to inspect per-class MCIF z-distances.</span>
+              <h3>Per-Class Distance Breakdown (Why Was It Flagged?) <span id="per-class-day-tag" class="muted-small"></span></h3>
+              <span id="per-class-summary" class="muted-small">Run a simulation or move the day slider to check distance to each class.</span>
             </div>
             <div id="per-class-svg-wrap" class="svg-wrap"></div>
           </div>
@@ -284,19 +284,19 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">Model Interpretability</span>
+            <span class="section-kicker">Inside the Model</span>
             <h2>Main Features Driving the Model&rsquo;s <em>Conclusion</em></h2>
           </div>
           <p class="section-desc">
-            DeepAstro combines raw night-by-night brightness measurements with host context and
-            186 ZTF tabular features. Here are the signals that drive whether an object looks normal or rare.
+            DeepAstro reads raw night-by-night brightness measurements alongside host metadata and
+            186 ZTF tabular features. These are the signals that separate normal events from outliers.
           </p>
         </div>
 
         <div class="bento-features-layout">
           <div class="card glass-plate spotlight-surface reveal-item">
-            <h3>1. Dual-Stream Neural Inputs (Sequential + Context)</h3>
-            <p class="card-sub">Fed directly into the GRU without risky light-curve interpolation:</p>
+            <h3>1. Dual-Stream Neural Inputs (Light Curve + Host Context)</h3>
+            <p class="card-sub">Fed directly into the GRU without interpolating over missing nights:</p>
             <div class="signal-list">
               <div class="signal-item spotlight-surface">
                 <div class="signal-head">
@@ -331,7 +331,7 @@
 
           <div class="card glass-plate spotlight-surface reveal-item">
             <h3>2. Top Astrophysical Feature Drivers (186 ZTF Features)</h3>
-            <p class="card-sub">Verified impact across our 14-class benchmark and observational stress tests:</p>
+            <p class="card-sub">Measured across the 14-class ZTF benchmark and stress tests:</p>
             <div class="feature-bars">
               <div class="fbar-row">
                 <div class="fbar-top">
@@ -390,12 +390,12 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">Empirical Evaluation</span>
+            <span class="section-kicker">Evaluation</span>
             <h2>Model Results, Accuracy &amp; <em>Robustness</em></h2>
           </div>
           <p class="section-desc">
-            Evaluated across three complementary benchmarks: Dual-Stream GRU classification,
-            survey-realistic imbalanced detection (223:1), and full 14-class real ZTF data.
+            Tested on Dual-Stream GRU classification, a 223:1 survey-imbalance split, and 14 real ZTF
+            transient and variable classes.
           </p>
         </div>
 
@@ -429,8 +429,8 @@
           <div class="card glass-plate spotlight-surface reveal-item">
             <div class="card-head-flex">
               <div>
-                <h3>Observational Stress-Test Results</h3>
-                <p class="card-sub">AUROC stability under real telescope degradations:</p>
+                <h3>Stress-Test Results (Noisy &amp; Incomplete Curves)</h3>
+                <p class="card-sub">How AUROC changes as nights drop out, noise rises, or redshift goes missing:</p>
               </div>
               <div class="pill-group" id="stress-tabs">
                 <button class="pill active interactive-target" data-cursor="Filter" data-type="cadence_dropout" type="button">Cadence Loss</button>
@@ -443,14 +443,14 @@
           </div>
         </div>
 
-        <!-- Algorithm Comparison Card (Objective 2) -->
+        <!-- Algorithm Comparison Card -->
         <div class="card glass-plate full-width-card algo-compare-card spotlight-surface reveal-item">
           <div class="card-head-flex">
             <div>
-              <h3>Comparison of Anomaly Detection Algorithms (Objective 2)</h3>
-              <p class="card-sub">MCIF (base paper) vs. Global IF, Global LOF, MCLOF, and MCIF + Adaptive on identical ZTF &amp; latent benchmarks:</p>
+              <h3>Comparing the 5 Anomaly Detectors</h3>
+              <p class="card-sub">MCIF (base paper) vs. Global IF, Global LOF, MCLOF, and MCIF + Adaptive on the same splits:</p>
             </div>
-            <span class="muted-tag">5 Algorithms &bull; 14 Real ZTF Classes + 223:1 Survey Benchmark</span>
+            <span class="muted-tag">5 Algorithms &bull; 14 ZTF Classes + 223:1 Survey Split</span>
           </div>
           <div class="algo-compare-layout">
             <div id="algo-compare-svg-wrap" class="svg-wrap"></div>
@@ -458,12 +458,12 @@
           </div>
         </div>
 
-        <!-- Before vs After Noise-Augmented Training (Objective 3 Mitigation) -->
+        <!-- Before vs After Noise-Augmented Training -->
         <div class="card glass-plate full-width-card ablation-card spotlight-surface reveal-item">
           <div class="card-head-flex">
             <div>
-              <h3>Before vs. After Noise-Augmented Training (Objective 3 Mitigation)</h3>
-              <p class="card-sub">Comparing a clean-only GRU (<em>Before</em>) vs. a GRU trained with synthetic cadence dropouts, photometric noise &amp; missing redshift (<em>After</em>):</p>
+              <h3>Before vs. After Training with Simulated Noise &amp; Dropouts</h3>
+              <p class="card-sub">Clean-only GRU (<em>Before</em>) vs. GRU trained with synthetic cadence dropouts, flux noise, and missing redshift (<em>After</em>):</p>
             </div>
             <div class="pill-group" id="ablation-class-tabs">
               <button class="pill active interactive-target" data-cursor="Switch" data-cls="SLSN" type="button">SLSN</button>
@@ -536,11 +536,11 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="section-kicker">Visual Evidence</span>
+            <span class="section-kicker">Saved Plots</span>
             <h2>Publication Figures <em>(300 DPI)</em></h2>
           </div>
           <p class="section-desc">
-            Click any figure from our evaluation and real-time streaming runs to inspect it in full detail.
+            Click any plot from our experiments or alert stream runs to view it full size.
           </p>
         </div>
 
@@ -551,8 +551,8 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <div><strong>DeepAstro</strong> &mdash; Automated Real-Time Anomaly Detection for Astronomical Transients</div>
-      <div>Built on Gupta, Muthukrishna &amp; Lochner (2025) &bull; ZTF ALeRCE &amp; Rubin LSST Architecture</div>
+      <div><strong>DeepAstro</strong> | Real-Time Anomaly Detection for Astronomical Transients</div>
+      <div>Built on Gupta, Muthukrishna &amp; Lochner (2025) &bull; ZTF ALeRCE &amp; Rubin LSST</div>
     </div>
   </footer>
 

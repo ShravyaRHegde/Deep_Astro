@@ -1,4 +1,4 @@
-"""Real-time astronomical alert streaming and sequential GRU inference (Stage 7)."""
+"""Real-time astronomical alert streaming and sequential GRU inference."""
 
 from .alert_stream import (
     ASTROMCAD_CLASSES,

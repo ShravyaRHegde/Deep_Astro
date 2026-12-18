@@ -1,4 +1,4 @@
-"""Observational Robustness & Stress-Testing Suite for Deep_Astro (Stage 5 / Objective 3).
+"""Observational stress-testing runner for Deep_Astro.
 
 Supports two execution modes:
 - `real`: Runs tabular stress tests on `data/processed/clean_train.parquet` and `clean_test.parquet`
@@ -402,7 +402,7 @@ def run_gru_stress_test() -> pd.DataFrame:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Deep_Astro Stage 5 Stress-Testing Suite")
+    parser = argparse.ArgumentParser(description="Deep_Astro Stress-Testing Runner")
     parser.add_argument(
         "--mode",
         choices=["auto", "real", "gru"],
@@ -411,9 +411,7 @@ def main():
     )
     args = parser.parse_args()
 
-    print("=" * 84)
-    print("        Deep_Astro - Stage 5: Observational Robustness & Stress-Testing Suite")
-    print("=" * 84)
+    print("Deep_Astro Observational Stress-Testing Runner")
 
     mode = args.mode
     if mode == "auto":

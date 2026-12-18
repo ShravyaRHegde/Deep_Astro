@@ -1,4 +1,4 @@
-"""Real-Time Alert Stream Experiment Runner for Deep_Astro (Stage 7).
+"""Real-time alert stream runner for Deep_Astro.
 
 Connects the pre-trained astromcad GRU encoder (`HostClassifier.h5`, with fallback
 to `src/models/encoder.py`) to the RealTimeAlertStream simulator and tracks
@@ -171,9 +171,7 @@ def run_realtime_stream():
 
     tf.keras.utils.set_random_seed(42)
 
-    print("=" * 84)
-    print("       DEEP_ASTRO - STAGE 7: REAL-TIME ALERT STREAM & SEQUENTIAL GRU PIPELINE")
-    print("=" * 84)
+    print("Deep_Astro Real-Time Alert Stream & GRU Pipeline")
 
     # 1. Load pre-trained astromcad GRU weights (HostClassifier.h5)
     model, latent_layer_name, astromcad_classes, source = build_or_load_streaming_encoder(

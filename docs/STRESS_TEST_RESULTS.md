@@ -1,26 +1,24 @@
-# Stage 5: Observational Stress-Testing Results (Objective 3)
+# Observational Stress Tests & Noise-Augmented Training Results
 
-## Summary
+Summary of stress-test sweeps run by [`experiments/run_stress_testing.py`](../experiments/run_stress_testing.py) ([`results/stress_test_degradation.csv`](../results/stress_test_degradation.csv)) and the before/after augmentation ablation in [`experiments/run_noise_augmentation.py`](../experiments/run_noise_augmentation.py) ([`results/noise_augmentation_ablation.csv`](../results/noise_augmentation_ablation.csv)).
 
-This document reports the verified Stage 5 stress-testing results produced by [`experiments/run_stress_testing.py`](../experiments/run_stress_testing.py) and saved to [`results/stress_test_degradation.csv`](../results/stress_test_degradation.csv).
-
-| Experiment | What It Simulates | Levels Tested |
+| Test | What It Mimics | Levels |
 | :--- | :--- | :--- |
-| **Cadence Dropout** | Cloudy nights / lunar gaps / missed epochs | `20%`, `40%`, `60%`, `80%` |
-| **Photometric Noise** | Elevated detector noise / poor seeing | `x1.5`, `x2.0`, `x3.0` |
-| **Redshift Degradation** | Photometric-only redshift (`photo_z`) or missing host `z` (`no_z`) | `photo_z`, `25%`, `50%`, `75%`, `100%` missing |
+| **Cadence Dropout** | Cloudy nights, lunar gaps, missed exposures | `20%`, `40%`, `60%`, `80%` |
+| **Photometric Noise** | Poor seeing / noisy faint flux measurements | `x1.5`, `x2.0`, `x3.0` |
+| **Redshift Degradation** | Photometric-only `z` or missing host spectra | `photo_z`, `25%`, `50%`, `75%`, `100%` missing |
 
 ---
 
-## Experimental Setup (`gru_sequential` Mode)
+## Setup (`gru_sequential` Mode)
 
-* **Encoder**: Dual-Stream GRU (`src/models/encoder.py`, 100D latent space) trained on 3 common transient classes (`SNIa`, `SNII`, `SNIbc`, 80 train / 25 val per class) and evaluated against unseen anomalies (`SLSN`, `Kilonova`, 20 test events each vs. 120 normal test events).
-* **Detectors**: `Global IF`, `Global LOF`, `MCIF`, `MCLOF`, and `MCIF + Adaptive` (`ClusterStandardizedScorer`), pre-fitted on clean latent embeddings to simulate a deployed survey monitor.
-* *(Note: When `data/processed/clean_train.parquet` and `clean_test.parquet` are present locally, `run_stress_testing.py` defaults to `--mode real` to evaluate tabular ZTF degradations across `SLSN`, `SNII`, `SNIa`, and `SNIbc`.)*
+* **Encoder**: Dual-Stream GRU (`src/models/encoder.py`, 100D embedding) trained on `SNIa`, `SNII`, `SNIbc` (80 train / 25 val per class), tested on unseen `SLSN` and `Kilonova` (20 events each vs. 120 normal test events).
+* **Detectors**: `Global IF`, `Global LOF`, `MCIF`, `MCLOF`, and `MCIF + Adaptive` fitted on clean embeddings to reflect a model trained on clean archives and tested on degraded live alerts.
+* *(If `data/processed/clean_train.parquet` and `clean_test.parquet` exist locally, `run_stress_testing.py` defaults to `--mode real` on the tabular ZTF split.)*
 
 ---
 
-## Baseline Performance (Clean Light Curves & Exact Redshift)
+## Clean Baseline (No Dropout, 1x Noise, Exact Redshift)
 
 | Anomaly Class | Global IF | Global LOF | MCIF | MCLOF | MCIF+Adapt | Best Model |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -29,9 +27,9 @@ This document reports the verified Stage 5 stress-testing results produced by [`
 
 ---
 
-## Experiment A: Cadence Dropout (20% – 80%)
+## A. Cadence Dropout (`20%` – `80%`)
 
-| Dropout Level | Class | Global IF | Global LOF | MCIF | MCLOF | MCIF+Adapt | Best (Delta vs. Baseline) |
+| Dropout Level | Class | Global IF | Global LOF | MCIF | MCLOF | MCIF+Adapt | Best (vs. Baseline) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **20%** | SLSN | 0.9279 | 0.9379 | 0.9321 | **0.9400** | 0.5629 | MCLOF (-0.0517) |
 | **20%** | Kilonova | 0.4771 | 0.6838 | 0.6012 | 0.5317 | **0.7779** | MCIF+Adapt (-0.0933) |
@@ -42,15 +40,14 @@ This document reports the verified Stage 5 stress-testing results produced by [`
 | **80%** | SLSN | 0.3121 | **0.3883** | 0.3446 | **0.3883** | 0.3446 | Global LOF (-0.6033) |
 | **80%** | Kilonova | **0.7613** | 0.5988 | 0.5973 | 0.5804 | 0.6106 | Global IF (-0.1100) |
 
-**What we observed:**
-* Losing 40% or more of the epochs hurts `SLSN` accuracy sharply across every detector (dropping from `0.9917` to `0.3471` at `60%` dropout).
-* For short, fast-fading `Kilonova` flares, `MCIF+Adapt` still holds `0.7167` AUROC at `60%` dropout, well above raw MCIF (`0.5450`).
+* Dropping 40%+ of nights hurts slow-evolving `SLSN` steeply across all models (`0.9917` down to `0.3471` at `60%`).
+* On short `Kilonova` spikes, `MCIF+Adapt` still keeps `0.7167` AUROC at `60%` dropout (vs. `0.5450` for raw MCIF).
 
 ---
 
-## Experiment B: Photometric Noise Escalation (x1.5 – x3.0)
+## B. Photometric Noise (`x1.5` – `x3.0`)
 
-| Noise Scale | Class | Global IF | Global LOF | MCIF | MCLOF | MCIF+Adapt | Best (Delta vs. Baseline) |
+| Noise Scale | Class | Global IF | Global LOF | MCIF | MCLOF | MCIF+Adapt | Best (vs. Baseline) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **x1.5** | SLSN | **0.9854** | 0.9821 | 0.9788 | 0.9838 | 0.8113 | Global IF (-0.0063) |
 | **x1.5** | Kilonova | 0.4800 | 0.7842 | 0.6383 | 0.7196 | **0.8296** | MCIF+Adapt (-0.0417) |
@@ -59,15 +56,14 @@ This document reports the verified Stage 5 stress-testing results produced by [`
 | **x3.0** | SLSN | 0.7906 | 0.8413 | 0.8104 | **0.8467** | 0.6125 | MCLOF (-0.1450) |
 | **x3.0** | Kilonova | 0.4567 | 0.5663 | 0.4950 | 0.5563 | **0.7533** | MCIF+Adapt (-0.1179) |
 
-**What we observed:**
-* Moderate noise (`x1.5` and `x2.0`) barely moves `SLSN` detection (`0.9592` AUROC with Global IF), though `x3.0` drops the best AUROC by `-0.1450`.
-* `MCIF+Adapt` gives the steadiest `Kilonova` scores across all three noise multipliers (`0.8296`, `0.7754`, and `0.7533`).
+* `SLSN` holds up well through `x2.0` noise (`0.9592`), then drops at `x3.0` (`0.8467`).
+* `MCIF+Adapt` stays steadier on `Kilonova` than any other detector (`0.8296`, `0.7754`, `0.7533`).
 
 ---
 
-## Experiment C: Host Redshift Degradation
+## C. Missing or Noisy Host Redshift
 
-| Redshift Condition | Class | Global IF | Global LOF | MCIF | MCLOF | MCIF+Adapt | Best (Delta vs. Baseline) |
+| Condition | Class | Global IF | Global LOF | MCIF | MCLOF | MCIF+Adapt | Best (vs. Baseline) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **photo_z** (`0.05*(1+z)`) | SLSN | **0.9900** | 0.9858 | 0.9858 | 0.9883 | 0.8088 | Global IF (-0.0017) |
 | **photo_z** (`0.05*(1+z)`) | Kilonova | 0.4533 | 0.7679 | 0.6438 | 0.6896 | **0.8246** | MCIF+Adapt (-0.0467) |
@@ -80,16 +76,15 @@ This document reports the verified Stage 5 stress-testing results produced by [`
 | **100% missing** | SLSN | **0.9888** | 0.9346 | 0.9850 | 0.9575 | 0.7583 | Global IF (-0.0029) |
 | **100% missing** | Kilonova | 0.4542 | **0.8538** | 0.6913 | 0.7679 | 0.7950 | Global LOF (-0.0175) |
 
-**What we observed:**
-* Even without host redshift (`100%` missing), the sequential light-curve features carry enough shape information to keep `SLSN` at `0.9888` AUROC and `Kilonova` at `0.8538` (`Global LOF`) / `0.7950` (`MCIF+Adapt`).
+* Even when redshift is completely missing (`100%` set to `0`), the light-curve sequence alone keeps `SLSN` at `0.9888` AUROC and `Kilonova` at `0.8538` (`Global LOF`) / `0.7950` (`MCIF+Adapt`).
 
 ---
 
-## Experiment D: Before vs. After Noise-Augmented GRU Training (Objective 3 Mitigation)
+## D. Before vs. After Noise-Augmented GRU Training
 
-To test whether training-time robustness augmentation recovers performance under degraded alert streams, [`experiments/run_noise_augmentation.py`](../experiments/run_noise_augmentation.py) compares a clean-only GRU (**Before**) against a GRU trained with `45%` cadence dropout, `2.2x` photometric noise, and `50%` missing host redshift (**After**). Full metrics are saved in [`results/noise_augmentation_ablation.csv`](../results/noise_augmentation_ablation.csv).
+Here we train a second GRU on clean curves **plus** `45%` cadence dropout, `2.2x` flux noise, and `50%` missing redshift, and compare it against the clean-only baseline ([`results/noise_augmentation_ablation.csv`](../results/noise_augmentation_ablation.csv)):
 
-| Test Condition | Anomaly Class | Before (MCIF+Adapt) | After (MCIF+Adapt) | Lift (`MCIF+Adapt`) | Before (Best) | After (Best) |
+| Test Condition | Class | Before (MCIF+Adapt) | After (MCIF+Adapt) | Lift | Before (Best) | After (Best) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Clean Baseline** | SLSN | 1.0000 | 1.0000 | +0.0000 | 1.0000 | 1.0000 |
 | **Clean Baseline** | Kilonova | 0.7704 | **0.8696** | **+0.0992** | 0.8038 | **0.9167** |
@@ -106,18 +101,15 @@ To test whether training-time robustness augmentation recovers performance under
 
 ---
 
-## How to Reproduce
+## Re-Running These Experiments
 
 ```bash
-# Automatic mode (uses real ZTF Parquet if available, otherwise Dual-Stream GRU sequential mode)
+# Auto mode (tabular ZTF if Parquet files exist, else sequential GRU)
 python experiments/run_stress_testing.py
 
-# Explicit Dual-Stream GRU sequential stress test
+# Sequential GRU mode directly
 python experiments/run_stress_testing.py --mode gru
 
-# Explicit real ZTF tabular stress test (requires data/processed/clean_train.parquet & clean_test.parquet)
-python experiments/run_stress_testing.py --mode real
-
-# Before vs. after noise-augmented training ablation
+# Before vs. after noise-augmented GRU ablation
 python experiments/run_noise_augmentation.py
 ```

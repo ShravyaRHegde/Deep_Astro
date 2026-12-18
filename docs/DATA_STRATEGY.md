@@ -1,41 +1,33 @@
-# Data Strategy & Compute Notes
+# Memory Budget & Subsampling Notes
 
-## 1. Why We Keep Memory Usage Low
+## 1. Why We Keep RAM Usage Small
 
-Sky survey datasets often contain tens of thousands of multi-band light curves, which can quickly eat up RAM on a regular laptop if you load every raw sequence at once. This note explains how Deep_Astro keeps runs lightweight without losing accuracy.
+Sky survey catalogs often hold tens of thousands of multi-band light curves, which can quickly fill laptop memory if loaded as full raw arrays at once. Here is why our smaller, compressed setup works well without losing accuracy.
 
 ---
 
-## 2. Does Subsampling Hurt Anomaly Detection?
+## 2. Why Smaller Subsamples Help
 
-### Why Smaller Subsamples Actually Help
-For tree-based and density-based outlier models (Isolation Forest and LOF), throwing the full raw catalog at the detector does not automatically improve boundaries and can make detection worse:
+Throwing every row in a giant catalog at Isolation Forest or LOF does not always improve accuracy and often makes both runtime and boundaries worse:
 
 1. **Swamping and Masking in Isolation Forests**:
-   - *Swamping* happens when normal points crowd around an outlier, forcing trees to take more splits to isolate it and making it look normal.
-   - *Masking* happens when several outliers sit close together and get grouped into the same branch.
+   - *Swamping*: When thousands of normal points pack tightly around an outlier, the tree needs extra splits to separate it, making the outlier score look too normal.
+   - *Masking*: When several outliers sit close together, a huge sample lets them hide inside the same leaf.
    - Liu et al. (2008) showed that Isolation Forests work best with **subsamples of 256 to 512 points per tree**.
 
-2. **Latent Representation Compression**:
-   - Raw light curves consist of sequential matrices ($N_{\text{timesteps}} \times 4$ dimensions).
-   - Once mapped by the recurrent neural network encoder, each event is represented by a compact **100-dimensional vector**.
-   - A dataset of 20,000 objects in a 100-dimensional float32 representation requires only:
+2. **100D Latent Compression**:
+   - Raw padded light curves are $656 \times 4$ floats per object (`2,624` values).
+   - After passing through the GRU encoder, each object shrinks to **100 floats**.
+   - Keeping 20,000 objects in 100D `float32` takes only:
      $$20{,}000 \times 100 \times 4\text{ bytes} \approx 8\text{ MB of RAM}$$
-   - Therefore, the anomaly detection stage operates on lightweight vectors rather than heavy time-series arrays.
 
-3. **Stratified Representative Sampling**:
-   - Rather than loading arbitrary data chunks, we use stratified sampling that mirrors the true astronomical event distribution:
-     - Common transients: ~12,040 objects
-     - Rare anomalous events: ~54 objects (~220:1 ratio)
-   - Running evaluation across repeated independent folds (e.g., 50-fold cross-validation) provides high statistical confidence without requiring massive memory allocations.
+3. **Stratified Representative Splits**:
+   - Instead of loading unbalanced slices, we preserve the real-survey rarity ratio (~12,040 common transients vs. 54 anomalies, about 223:1) and repeat evaluations across folds so metrics stay steady in under 300 MB of RAM.
 
 ---
 
-## 3. Recommended Workflow on Personal Hardware
+## 3. Practical Workflow Tips
 
-1. **Feature Extraction in Batches**:
-   When encoding raw light curves through the deep neural network, pass data in batches of 128 to 256 using Python generators. This keeps memory usage below 500 MB.
-2. **Latent Vector Caching**:
-   Save extracted 100-dimensional vectors to compact compressed files (`.npz` or `.parquet`). Subsequent anomaly detection and thresholding experiments execute in seconds without loading raw time series again.
-3. **Multi-Model Parallelism**:
-   MCIF trains separate Isolation Forests per class. Because each class subset is relatively small, fitting all 12 trees takes under 15 seconds on a standard multi-core laptop CPU.
+1. **Encode in Mini-Batches**: Run the GRU forward pass in batches of 128 to 256 events so TensorFlow stays well under 500 MB.
+2. **Cache Latent Vectors**: Save extracted 100D embeddings (`.npz` or `.parquet`) once so downstream detector and threshold sweeps run in seconds.
+3. **Fit Per-Class Trees Quickly**: Because each class has only a few hundred to a few thousand points in the training split, fitting all per-class Isolation Forests finishes in a few seconds on CPU.

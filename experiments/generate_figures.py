@@ -1,4 +1,4 @@
-"""Figure Generation Pipeline for Deep_Astro (Stage 6).
+"""Figure Generation Pipeline for Deep_Astro.
 
 Generates the four core publication figures:
 1. figures/roc_curves_comparison.png:
@@ -349,9 +349,7 @@ def generate_figure_4_latent_umap_projection(output_dir: str = "figures"):
 
 
 def main():
-    print("=" * 80)
-    print("        DEEP_ASTRO SCIENTIFIC FIGURE GENERATION SUITE (STAGE 6)         ")
-    print("=" * 80)
+    print("Deep_Astro 300 DPI Figure Generator")
 
     output_dir = "figures"
     os.makedirs(output_dir, exist_ok=True)
@@ -382,7 +380,7 @@ def main():
             all_exist = False
 
     if all_exist:
-        print("\nAll Stage 6 publication figures generated successfully at 300 DPI!")
+        print("\nAll 300 DPI figures generated cleanly.")
     else:
         print("\nWarning: One or more figures failed to generate.")
         sys.exit(1)

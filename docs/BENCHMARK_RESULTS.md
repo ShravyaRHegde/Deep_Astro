@@ -1,13 +1,13 @@
-# Benchmark Results: Full 14-Class Real-Data Evaluation
+# 14-Class ZTF Benchmark Results
 
-This document details the experimental results obtained from evaluating anomaly detection algorithms on the clean ZTF ALeRCE real-data benchmark across all 14 astronomical transient and variable classes.
+Results from evaluating all five anomaly detectors on the cleaned ZTF ALeRCE real-data test split across 14 transient, stochastic, and periodic classes.
 
 ---
 
-## 1. Comprehensive AUROC Results (One-vs-Rest Evaluation)
+## 1. One-vs-Rest AUROC by Class
 
-| Category | Outlier Class | Global IF | Global LOF (Our Base) | MCIF (Paper Baseline) | MCLOF (Our Extension) | MCIF + Adaptive (Obj 1) | Winning Method |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Category | Outlier Class | Global IF | Global LOF | MCIF (Paper) | MCLOF (Ours) | MCIF + Adaptive | Best Method |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Transient** | **SLSN** | 0.6593 | **0.6960** | 0.5395 | 0.6217 | 0.5262 | **Global LOF** |
 | | **SNII** | **0.7804** | 0.7448 | 0.7542 | 0.5652 | 0.6997 | **Global IF** |
 | | **SNIa** | 0.4032 | 0.3973 | **0.4535** | 0.4378 | 0.4455 | **MCIF** |
@@ -25,28 +25,25 @@ This document details the experimental results obtained from evaluating anomaly 
 
 ---
 
-## 2. Summary Statistics & Analysis
+## 2. Overall Numbers
 
-### Mean AUROC Across All 14 Classes:
-* **MCIF (Base Paper)**: **0.6506** (Highest overall mean)
-* **MCIF + Adaptive (Obj 1)**: **0.6423**
+### Mean AUROC Across All 14 Classes
+* **MCIF (Base Paper)**: **0.6506**
+* **MCIF + Adaptive**: **0.6423**
 * **Global Isolation Forest**: **0.6252**
-* **Global LOF (Our Base)**: **0.6082**
-* **MCLOF (Our Extension)**: **0.5529**
+* **Global LOF**: **0.6082**
+* **MCLOF**: **0.5529**
 
-### Model Win Distribution (14 Classes Total):
-* **MCIF**: **6 wins** (SNIa, SNIbc, CEP, DSCT, E, RRL)
-* **Global IF**: **4 wins** (SNII, CV/Nova, QSO, YSO)
-* **Global LOF**: **2 wins** (SLSN, AGN)
-* **MCIF + Adaptive**: **2 wins** (Blazar, LPV)
+### Class Wins (out of 14)
+* **MCIF**: **6 wins** (`SNIa`, `SNIbc`, `CEP`, `DSCT`, `E`, `RRL`)
+* **Global IF**: **4 wins** (`SNII`, `CV/Nova`, `QSO`, `YSO`)
+* **Global LOF**: **2 wins** (`SLSN`, `AGN`)
+* **MCIF + Adaptive**: **2 wins** (`Blazar`, `LPV`)
 
 ---
 
-## 3. Main Takeaways
+## 3. What These Numbers Tell Us
 
-1. **Where MCIF works best**:
-   MCIF performs best on multi-subtype **Periodic stars** (CEP, DSCT, E, RRL). Because periodic classes split into tight subgroups with distinct light-curve shapes, fitting a separate forest per class works much better than pooling everything into one global forest.
-2. **Where density-based LOF wins**:
-   On diffuse, low-density classes like **SLSN** (`0.6960`) and **AGN** (`0.6013`), Global LOF beat all Isolation Forest variants because reachability density handles spread-out outliers better than axis-aligned splits.
-3. **Where adaptive thresholding helps**:
-   For classes with wide internal variance such as **Blazar** (`0.6850`) and **LPV** (`0.9840`), standardizing scores per cluster ($z = \frac{\text{score} - \mu}{\sigma}$) produced the top AUROC across all five methods.
+1. **MCIF leads on periodic stars (`CEP`, `DSCT`, `E`, `RRL`)**: Periodic variables form tight clusters around specific periods and harmonic shapes. Fitting one Isolation Forest per class preserves those boundaries instead of blurring them together.
+2. **Global LOF beats trees on diffuse classes (`SLSN`: `0.6960`, `AGN`: `0.6013`)**: Spread-out light curves lack crisp axis-aligned boundaries, so local neighbor density works better than tree splits.
+3. **Adaptive thresholding helps wide-variance classes (`Blazar`: `0.6850`, `LPV`: `0.9840`)**: Scaling each raw score by its nearest cluster's mean and standard deviation pulls high-variance classes onto a common ruler.

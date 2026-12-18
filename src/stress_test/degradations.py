@@ -1,4 +1,4 @@
-"""Observational noise, missing cadence, and redshift degradation simulators (Stage 5 / Objective 3).
+"""Observational noise, missing cadence, and redshift degradation helpers.
 
 Provides both:
 1. 3D sequential light-curve & 2D context degradations for the Dual-Stream GRU pipeline:

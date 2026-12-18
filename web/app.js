@@ -670,8 +670,8 @@ function renderScoreCurveSVG(ev) {
 function renderStatusStrip(ev) {
   const pt = ev.points.find((p) => p.day === CURRENT_DAY) || ev.points[ev.points.length - 1];
   const decisionBadge = pt.is_flagged
-    ? `<span class="badge-flag badge-anomaly">FLAGGED ANOMALY</span>`
-    : `<span class="badge-flag badge-normal">Normal In-Distribution</span>`;
+    ? `<span class="badge-flag badge-anomaly">Flagged Anomaly</span>`
+    : `<span class="badge-flag badge-normal">Normal Event</span>`;
 
   const leadText =
     ev.first_flag_day !== null
@@ -1220,7 +1220,7 @@ function renderAlgorithmComparison() {
       survey223: 0.9539,
       wins: wins("MCIF"),
       winner: true,
-      note: "Top 14-class mean AUROC; excels on multi-cluster periodic stars (CEP, DSCT, E, RRL).",
+      note: "Top 14-class mean AUROC; works best on tight periodic stars (CEP, DSCT, E, RRL).",
     },
     {
       name: "MCIF + Adaptive",
@@ -1228,7 +1228,7 @@ function renderAlgorithmComparison() {
       survey223: 0.9180,
       wins: wins("MCIF+Adapt"),
       winner: false,
-      note: "Normalizes scores per class variance; wins Blazar & LPV (0.9840) and lifts subtle CaRTs.",
+      note: "Standardizes scores per class spread; wins Blazar & LPV (0.9840) and catches subtle CaRTs.",
     },
     {
       name: "Global IF",
@@ -1236,7 +1236,7 @@ function renderAlgorithmComparison() {
       survey223: 0.8972,
       wins: wins("Global IF"),
       winner: false,
-      note: "Strong on bright/distinct outliers like CV/Nova (0.9521) and YSO (0.8627).",
+      note: "Good on bright, well-separated classes like CV/Nova (0.9521) and YSO (0.8627).",
     },
     {
       name: "Global LOF",
@@ -1244,7 +1244,7 @@ function renderAlgorithmComparison() {
       survey223: 0.9594,
       wins: wins("Global LOF"),
       winner: false,
-      note: "Density-based reachability wins diffuse SLSN (0.6960) & AGN (0.6013) + 223:1 survey.",
+      note: "Local neighbor density wins diffuse SLSN (0.6960) & AGN (0.6013) plus the 223:1 split.",
     },
     {
       name: "MCLOF (Extension)",
@@ -1252,7 +1252,7 @@ function renderAlgorithmComparison() {
       survey223: 0.9594,
       wins: wins("MCLOF"),
       winner: false,
-      note: "Matches top 0.9594 AUROC & 92.6% Recall on 223:1 latent space; sensitive to sparse tabular ZTF.",
+      note: "Ties top 0.9594 AUROC & 92.6% Recall on the 223:1 split; drops on sparse ZTF tables.",
     },
   ];
 

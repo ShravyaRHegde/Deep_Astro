@@ -1,56 +1,52 @@
-# Technical Architecture Specification
+# Model & Scoring Formulas
 
-## 1. System Overview
+## 1. Two-Part Pipeline
 
-Deep_Astro implements a two-stage anomaly detection framework for astronomical time series:
+Deep_Astro splits transient anomaly detection into two steps:
 
-1. **Stage 1: Supervised Sequential Representation Learning**
-   - Encodes irregularly sampled, multi-band optical light curves into an organized latent feature space where common astronomical transients cluster by physical class.
-2. **Stage 2: Multi-Class Anomaly Detection & Adaptive Scoring**
-   - Models the boundary of each known class independently to detect unexpected cosmic phenomena without falsely classifying well-separated common classes as outliers.
+1. **Sequential Encoder**: Maps irregularly sampled, multi-band optical light curves into a 100-dimensional vector space where known transient classes cluster together.
+2. **Per-Class Anomaly Detection & Adaptive Scoring**: Fits a separate boundary around each known class so rare events stand out without falsely flagging distinct known classes like SLSN-I or AGN.
 
 ---
 
-## 2. Neural Network Encoder Pipeline
+## 2. GRU Encoder Details
 
-### Input Features
-For each transient event $s$, observations are represented sequentially without requiring interpolation:
+### Inputs
+Each observation $j$ of transient $s$ is represented as a 4-value tuple without interpolation:
 $$X_{sj} = [f_{sj}, \epsilon_{sj}, t_{sj}, \lambda_p]$$
-- $f_{sj}$: Scaled photometric flux ($f / 500$)
-- $\epsilon_{sj}$: Scaled measurement uncertainty ($\epsilon / 500$)
+- $f_{sj}$: Flux scaled by $500$
+- $\epsilon_{sj}$: Measurement uncertainty scaled by $500$
 - $t_{sj}$: Normalized observer time relative to trigger
-- $\lambda_p$: Central wavelength of the filter passband ($g=0.4827\,\mu\text{m}, r=0.6233\,\mu\text{m}$)
+- $\lambda_p$: Filter wavelength ($g=0.4827\,\mu\text{m}, r=0.6233\,\mu\text{m}$)
 
-### Network Layers
-- **Masking Layer**: Masks zero-padded timesteps up to maximum sequence length $N_T = 656$.
-- **Recurrent Layers**: 2 sequential Gated Recurrent Unit (GRU) layers with 100 hidden units each.
-- **Contextual Stream**: Processes host galaxy redshift and Galactic extinction via a Dense layer (10 units, ReLU).
-- **Concatenation & Penultimate Layer**: Combines sequential and contextual features into a 100-neuron Dense layer with ReLU activation ($z_s = E(X_s)$).
-- **Classification Output**: 12-neuron Dense layer with softmax activation, trained using class-weighted categorical cross-entropy.
+### Layers
+- **Masking**: Ignores zero-padded steps up to $N_T = 656$.
+- **Recurrent Branch**: 2 stacked GRU layers with 100 hidden units each, followed by a 100-unit `tanh` dense layer.
+- **Context Branch**: Takes host galaxy redshift and Galactic extinction through a 10-unit ReLU dense layer.
+- **Fusion & Latent Layer**: Concatenates both branches (`110D`) into a 100-unit ReLU dense layer ($z_s = E(X_s)$).
+- **Training Head**: 12-unit softmax classifier trained with class-weighted categorical cross-entropy, removed after training.
 
 ---
 
-## 3. Anomaly Detection Algorithms
+## 3. Anomaly Detectors
 
-### 3.1 Multi-Class Isolation Forest (MCIF)
-Instead of fitting one global isolation forest across all classes, MCIF trains separate isolation forests $I_c$ for each known class $c \in \{1, \dots, C\}$ on the 100D latent embeddings:
+### Multi-Class Isolation Forest (MCIF)
+Fits one Isolation Forest $I_c$ per known class $c \in \{1, \dots, C\}$ on the 100D embeddings and keeps the smallest anomaly score:
 $$A_{\text{MCIF}}(z_s) = \min_{c=1 \dots C} \left( -I_c(z_s) \right)$$
-- If an object is consistent with any known class, its minimum anomaly score is small.
-- If an event is out-of-distribution across all known classes, $A_{\text{MCIF}}(z_s)$ is elevated.
+If $z_s$ fits any known class well, $-I_c(z_s)$ is small for that class so the minimum stays low. If it looks odd to every class, $A_{\text{MCIF}}(z_s)$ is high.
 
-### 3.2 Multi-Class Local Outlier Factor (MCLOF)
-To address varying cluster densities in the latent space, MCLOF evaluates local reachability density against class-specific nearest neighbors:
+### Multi-Class Local Outlier Factor (MCLOF)
+Computes class-conditional local reachability density against each class cluster separately:
 $$A_{\text{MCLOF}}(z_s) = \min_{c=1 \dots C} \text{LOF}_c(z_s)$$
 
 ---
 
-## 4. Adaptive & Dynamic Thresholding
+## 4. Adaptive Thresholding
 
-A static global threshold $\tau$ often misses low-amplitude or subtle rare classes (e.g., Calcium-Rich Transients) that share structural features with standard supernovae. 
+A single fixed threshold $\tau$ tends to miss faint or subtle outliers like Calcium-Rich Transients (CaRTs) because they sit near standard core-collapse supernovae in raw score space.
 
-### Methods Implemented
-1. **Cluster-Standardized Anomaly Scoring**:
-   Standardizes scores against the mean ($\mu_c$) and standard deviation ($\sigma_c$) of the closest class cluster:
+1. **Cluster-Standardized Scoring**:
+   Centers and scales each raw score using the validation mean ($\mu_{c^*}$) and standard deviation ($\sigma_{c^*}$) of the nearest class $c^*$:
    $$A_{\text{std}}(z_s) = \frac{-I_{c^*}(z_s) - \mu_{c^*}}{\sigma_{c^*}} \quad \text{where } c^* = \arg\min_c (-I_c(z_s))$$
 2. **Empirical Quantile Normalization**:
-   Maps scores into class-specific percentile ranks ($[0, 1]$), ensuring uniform sensitivity across dense and diffuse clusters.
+   Converts raw scores into empirical CDF percentiles $[0, 1]$ per cluster so tight and diffuse classes share the same cutoff scale.

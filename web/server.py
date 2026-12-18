@@ -159,27 +159,27 @@ def build_dashboard_payload() -> dict:
         {
             "filename": "roc_curves_comparison.png",
             "title": "ROC Curves Across Transient Classes",
-            "caption": "2x2 ROC comparison across SLSN, SNII, SNIa, and SNIbc comparing Global IF, Global LOF, MCIF, MCLOF, and MCIF + Adaptive.",
+            "caption": "2x2 ROC grid across SLSN, SNII, SNIa, and SNIbc comparing Global IF, Global LOF, MCIF, MCLOF, and MCIF + Adaptive.",
         },
         {
             "filename": "model_win_distribution.png",
-            "title": "14-Class Benchmark & Model Win Distribution",
-            "caption": "Full one-vs-rest AUROC across all 14 ZTF ALeRCE classes (MCIF leads overall at 0.6506 mean AUROC with 6 wins).",
+            "title": "14-Class Benchmark & Model Win Counts",
+            "caption": "One-vs-rest AUROC across all 14 ZTF ALeRCE classes (MCIF leads overall at 0.6506 mean AUROC with 6 wins).",
         },
         {
             "filename": "adaptive_threshold_lift.png",
             "title": "Adaptive Threshold Score Separation (CaRT Dilemma)",
-            "caption": "Cluster-standardized scoring separates subtle Calcium-Rich Transients (CaRT) from common supernovae.",
+            "caption": "Per-cluster z-score scaling pulls Calcium-Rich Transients (CaRT) away from normal supernovae.",
         },
         {
             "filename": "latent_umap_projection.png",
-            "title": "2D Manifold Projection of 100D Latent Space",
-            "caption": "Visualizes tight known-class clusters alongside rare out-of-distribution anomalies in the compressed latent space.",
+            "title": "2D Projection of the 100D Embedding Space",
+            "caption": "Shows known-class clusters alongside rare out-of-distribution events in the 100D embedding.",
         },
         {
             "filename": "realtime_anomaly_trajectories.png",
-            "title": "Real-Time Streaming Anomaly Trajectories (-30 to +70 Days)",
-            "caption": "Daily anomaly score evolution using pre-trained HostClassifier.h5 GRU weights + MCIF + Adaptive thresholding.",
+            "title": "Daily Anomaly Score Trajectories (-30 to +70 Days)",
+            "caption": "Day-by-day scores computed using HostClassifier.h5 GRU weights, MCIF, and adaptive thresholding.",
         },
     ]
 
